@@ -255,4 +255,19 @@
 			releaseClockTransition();
 		}
 	});
+
+	// Navigating away also hides the page (snapping the clock open), and back/forward cache
+	// restores it that way. On return from the cache, close it instantly instead.
+	window.addEventListener("pageshow", function (e) {
+		if (!e.persisted || !overlay.classList.contains("clock-no-transition")) return;
+		overlay.style.transition = "none";
+		overlay.classList.remove("is-open", "clock-no-transition", "clock-idle");
+		if (clockRAF) {
+			cancelAnimationFrame(clockRAF);
+			clockRAF = null;
+		}
+		void overlay.offsetWidth; // apply the closed state before transitions come back
+		overlay.style.transition = "";
+		resetIdle();
+	});
 })();
