@@ -875,7 +875,8 @@ body.home main.info {
 }
 
 :is(.awards, .profile) .row-group>.row .row-award sup,
-:is(.awards, .profile) .row-group>.row .row-detail sup {
+:is(.awards, .profile) .row-group>.row .row-detail sup,
+.info .row sup {
 	font-size: 0.7em;
 	line-height: 0;
 }
@@ -3351,6 +3352,11 @@ body.designer-page {
 	.row {
 		font-size: 12px;
 		line-height: 20px;
+	}
+
+	/* Rows that wrap onto a second line on mobile (e.g. Tools) */
+	.row .row-wrap {
+		line-height: 24px;
 	}
 
 	/* WORK / PHOTOS */
