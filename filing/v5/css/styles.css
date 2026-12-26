@@ -454,6 +454,11 @@ body.home main.info {
 	padding-bottom: clamp(1.25rem, 4vmin, 60px);
 }
 
+/* 404 */
+.page>header:not(.info)+main.info {
+	margin-top: clamp(72px, 12vh, 220px);
+}
+
 /* Default `.profile` / `.llms` shell (designer): stacks label / content under `.page-content`. */
 .page :is(.profile, .llms) {
 	display: flex;
@@ -2996,7 +3001,8 @@ body.designer-page {
 	}
 
 	/* INFO */
-	body.home main.info {
+	body.home main.info,
+	.page>header:not(.info)+main.info {
 		margin-top: clamp(40px, 7vh, 120px);
 	}
 
@@ -3355,7 +3361,8 @@ body.designer-page {
 	}
 
 	/* INFO */
-	body.home main.info {
+	body.home main.info,
+	.page>header:not(.info)+main.info {
 		margin-top: 48px;
 	}
 
