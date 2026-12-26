@@ -13,16 +13,44 @@
 	<meta name="copyright" content="Copyright Dan Newman, 2026" />
 
 	<script type="application/ld+json">
-			{
-				"@context": "https://schema.org",
-				"@type": "WebSite",
-				"name": "Dan Newman",
-				"url": "https://dan.newman.is/"
-			}
-		</script>
+		{
+			"@context": "https://schema.org",
+			"@graph": [
+				{
+					"@type": "WebSite",
+					"@id": "https://dan.newman.is/#website",
+					"name": "Dan Newman",
+					"url": "https://dan.newman.is/",
+					"publisher": { "@id": "https://dan.newman.is/#person" }
+				},
+				{
+					"@type": "Person",
+					"@id": "https://dan.newman.is/#person",
+					"name": "Dan Newman",
+					"alternateName": "danserif",
+					"url": "https://dan.newman.is/",
+					"image": "https://dan.newman.is/filing/v5/images/opengraph-image.jpg",
+					"jobTitle": "Principal Designer",
+					"worksFor": { "@type": "Organization", "name": "Stedi, Inc.", "url": "https://stedi.com" },
+					"address": { "@type": "PostalAddress", "addressLocality": "Wellington", "addressCountry": "NZ" },
+					"knowsAbout": ["Branding", "Creative Direction", "Design Systems", "Typography", "Photography"],
+					"sameAs": [
+						"https://linkedin.com/in/danserif",
+						"https://github.com/danserif",
+						"https://twitter.com/danserif",
+						"https://instagram.com/danserif",
+						"https://glass.photo/danserif",
+						"https://danserif.com/",
+						"https://daas.graphics/"
+					]
+				}
+			]
+		}
+	</script>
 
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
 	<link rel="canonical" href="https://dan.newman.is/" />
+	<link rel="alternate" type="text/markdown" href="/llms.txt" title="llms.txt" />
 
 	<script>
 		(function () {
@@ -207,8 +235,9 @@
 		</div>
 		<div class="row">
 			<span class="label"><span class="opacity-25">&sol;</span> Skills</span>
-			<p><span class="row-wrap-line"><a href="/a/designer" class="underline accent">Design</a> <span class="opacity-25">/</span>
-				Photography</span> <span class="desktop-only"><span class="opacity-25">/</span></span>
+			<p><span class="row-wrap-line"><a href="/a/designer" class="underline accent">Design</a> <span
+						class="opacity-25">/</span>
+					Photography</span> <span class="desktop-only"><span class="opacity-25">/</span></span>
 				<span class="row-wrap-line">Watching Cricket <span class="opacity-25">/</span> Dog Walking</span>
 			</p>
 		</div>
@@ -254,9 +283,12 @@
 		</div>
 		<div class="row">
 			<span class="label"><span class="opacity-25">&sol;</span> Tools</span>
-			<p class="row-wrap"><span class="row-wrap-line"><a href="/building/danscii/" class="underline accent">D@N5C1I</a> <span class="opacity-25">/</span>
-				ABC.PDF <span class="opacity-25">/</span> STØNK$¥</span> <span class="desktop-only"><span class="opacity-25">/</span></span>
-				<span class="row-wrap-line">B<sup>2</sup> <span class="opacity-25">/</span> <span class="opacity-25">(</span>W<span class="opacity-25">)</span>1CK3T5</span>
+			<p class="row-wrap"><span class="row-wrap-line"><a href="/building/danscii/" class="underline accent">D@N5C1I</a>
+					<span class="opacity-25">/</span>
+					ABC.PDF <span class="opacity-25">/</span> STØNK$¥</span> <span class="desktop-only"><span
+						class="opacity-25">/</span></span>
+				<span class="row-wrap-line">B<sup>2</sup> <span class="opacity-25">/</span> <span
+						class="opacity-25">(</span>W<span class="opacity-25">)</span>1CK3T5</span>
 			</p>
 		</div>
 		<div class="row">
@@ -267,11 +299,14 @@
 		</div>
 		<div class="row">
 			<span class="label"><span class="opacity-25">&plus;</span> Follow</span>
-			<span><span class="row-wrap-line"><a href="https://linkedin.com/in/danserif" target="_blank">LinkedIn</a> <span class="opacity-25">/</span>
-				<a href="https://github.com/danserif" target="_blank">GitHub</a> <span class="opacity-25">/</span>
-				<a href="https://twitter.com/danserif" target="_blank">Twitter</a></span> <span class="desktop-only"><span class="opacity-25">/</span></span>
-				<span class="row-wrap-line"><a href="https://instagram.com/danserif" target="_blank">Instagram</a> <span class="opacity-25">/</span>
-				<a href="https://glass.photo/danserif" target="_blank">Glass</a></span></span>
+			<span><span class="row-wrap-line"><a href="https://linkedin.com/in/danserif" target="_blank">LinkedIn</a> <span
+						class="opacity-25">/</span>
+					<a href="https://github.com/danserif" target="_blank">GitHub</a> <span class="opacity-25">/</span>
+					<a href="https://twitter.com/danserif" target="_blank">Twitter</a></span> <span class="desktop-only"><span
+						class="opacity-25">/</span></span>
+				<span class="row-wrap-line"><a href="https://instagram.com/danserif" target="_blank">Instagram</a> <span
+						class="opacity-25">/</span>
+					<a href="https://glass.photo/danserif" target="_blank">Glass</a></span></span>
 		</div>
 		<div class="row">
 			<span class="label">&nbsp;</span>
