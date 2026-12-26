@@ -1,0 +1,58 @@
+# Dan Newman (dan.newman.is)
+
+> Personal site for Dan Newman (@danserif): designer and photographer based in Wellington (Te Whanganui-a-Tara), New Zealand (Aotearoa). Currently Principal Designer at Stedi, Inc. This site is a landing page and portfolio page of design work.
+
+## About
+
+Dan Newman is a New Zealand–based designer, creative director and photographer with more than two decades of experience building brands, teams, and digital products. He has led design teams and worked hands-on at startups (Xero, Axiom, Stedi), agencies (Springload, Tigerspike), and with organisations and brands including Klim Type Foundry and Te Papa Tongarewa (Museum of New Zealand). He has a Master’s in Computer Graphic Design (MCGD) from Waikato University; Bachelor (Honours) from Whanganui School of Design; scholarships at Nottingham University (England) and FH Oberösterreich (Austria).
+
+Dan is currently a Principal Designer at [Stedi](https://stedi.com), working primarily on branding. He previously worked with startups through his studio, [DaaS (Graphics)](https://daas.graphics/) aka Dan as a Service. The studio’s work spanned creative direction, design leadership, branding, websites, marketing and product, with a focus on typography, craft and enduring design.
+
+**Awards (selection):** Red Dot (Best of the Best), AGDA (Pinnacle / Distinction / Merit / Finalist / Judge’s Choice), Type Directors Club, Communication Arts Typography Annual (Award of Excellence), DINZ Best Awards (Gold / Silver / Bronze / Finalist / Judge), D&AD Shortlist.
+
+## Skills
+
+Design: branding and identity, creative direction, design systems, websites and product UI, marketing and campaigns, conferences and events, swag and collateral, logos and illustration.
+
+## Pages
+
+- [Home](https://dan.newman.is/): Index — handle (@danserif), skills (link to Designer page), role, location, live NZ time, studio link (DaaS), newsletter, tools, email, social links, code, fonts, stack (Figma, Cursor, Claude, Notion), gear and camera notes, palette swatches (black, white, yellow accent, blue accent), a link to this llms.txt, dark/light mode. Logo is a Braun / Dieter Rams homage.
+- [Portfolio](https://dan.newman.is/a/designer/): Long-form bio, design gallery, clients, experience, education, and awards.
+
+## Tools
+
+- [DANSCII](https://dan.newman.is/building/danscii/): ASCII playground app — animated from any uploaded image, with live parameter controls, and a downloadable zip.
+- In progress, no public pages yet: ABC.PDF, STØNK$¥, B² (Book Book), (W)1CK3T5.
+
+## Portfolio
+
+- **Klim Type Foundry** (2018–2020): Custom ecommerce site — specimen builder, blog, fonts in use, glyph inspector, type tester.
+- **Enter Startup** (2026): Branding, logos, illustrations, ASCII maze, cover for a startup book, community, and training program.
+- **Loophole Labs, Inc.** (2025–Present): Branding, logos, illustrations, landing pages, product, design system for an infrastructure startup.
+- **Critter** (2026): Branding, logos, mascot, swag, collateral, website, guidelines for a health and safety / critical-risk startup.
+- **Axiom, Inc.** (2022–2025): Website, branding, ads, diagrams, illustrations, swag, design system for observability.
+- **Koordinates** (2015–2017): Website, branding, illustrations, swag, marketing, product design, design system for a geospatial data platform.
+
+## Experience
+
+Recent and past roles include: Stedi Principal Designer (Brand, current); DaaS (Graphics) Founder / Creative Director; Axiom Head of Design; Stedi Design Lead; Springload Creative Director; Koordinates Head of Design; Xero Creative Director; Tigerspike Creative Director; Flightless Designer / Frontend Engineer; The D.A. Co-founder / Designer.
+
+## Related
+
+- [DaaS (Graphics)](https://daas.graphics/): Dan as a Service — design subscription, coaching, advising, branding. Not the same as this personal site; use daas.graphics for services, pricing, and work enquiries. **DaaS** here means “Dan as a Service,” not Desktop as a Service or Data as a Service.
+- [danserif.com](https://danserif.com/): Personal blog and newsletter ([danserif.com/newsletter](https://danserif.com/newsletter)).
+
+## Contact
+
+- [Email: dan@newman.is](mailto:dan@newman.is): Primary contact for this site and general enquiries.
+- [LinkedIn: /in/danserif](https://linkedin.com/in/danserif)
+- [GitHub: @danserif](https://github.com/danserif)
+- [Twitter / X: @danserif](https://twitter.com/danserif)
+- [Instagram: @danserif](https://instagram.com/danserif)
+- [Glass: danserif](https://glass.photo/danserif)
+
+## Site
+
+Version 5.0 (WIP) — static HTML, CSS and JavaScript on GitHub Pages. Previous version archived at `/archiving/v4/`.
+
+- [GitHub: dan.newman.is](https://github.com/danserif/dan.newman.is): Source.
