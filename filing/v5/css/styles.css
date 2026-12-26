@@ -2946,6 +2946,16 @@ body.designer-page {
 		display: none;
 	}
 
+	.row .row-wrap-line {
+		display: block;
+	}
+
+	.row .row-wrap-line~.row-wrap-line {
+		margin: 15px 0 0 calc(-1 * var(--info-row-label-width));
+		padding: 16px 0 0 var(--info-row-label-width);
+		border-top: 1px dashed var(--color-border);
+	}
+
 	:is(.experience, .education)>.section-label,
 	.awards>.section-label,
 	.quotes>.section-label,
@@ -3352,11 +3362,6 @@ body.designer-page {
 	.row {
 		font-size: 12px;
 		line-height: 20px;
-	}
-
-	/* Rows that wrap onto a second line on mobile (e.g. Tools) */
-	.row .row-wrap {
-		line-height: 24px;
 	}
 
 	/* WORK / PHOTOS */
