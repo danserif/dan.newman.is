@@ -1,10 +1,10 @@
 # Dan Newman (dan.newman.is)
 
-> Personal site for Dan Newman (@danserif): designer and photographer based in Wellington (Te Whanganui-a-Tara), New Zealand (Aotearoa). Currently Principal Designer at Stedi, Inc. This site is a landing page and portfolio page of design work.
+> Personal site for Dan Newman (@danserif): designer and photographer based in Wellington (Te Whanganui-a-Tara), New Zealand (Aotearoa). This site is a landing page and portfolio of design work.
 
 ## About
 
-Dan Newman is a New Zealand–based designer, creative director and photographer with more than two decades of experience building brands, teams, and digital products. He has led design teams and worked hands-on at startups (Xero, Axiom, Stedi), agencies (Springload, Tigerspike), and with organisations and brands including Klim Type Foundry and Te Papa Tongarewa (Museum of New Zealand). He has a Master’s in Computer Graphic Design (MCGD) from Waikato University; Bachelor (Honours) from Whanganui School of Design; scholarships at Nottingham University (England) and FH Oberösterreich (Austria).
+Dan Newman is a New Zealand–based designer, creative director and photographer with more than two decades of experience building brands, teams, and digital products. He has led design teams and worked hands-on at startups (Xero, Axiom, Stedi), agencies (Springload, Tigerspike), and designed award-winning work for the likes of the Klim Type Foundry and Te Papa Tongarewa (Museum of New Zealand). He has a Master’s in Computer Graphic Design (MCGD) from Waikato University; Bachelor (Honours) from Whanganui School of Design; scholarships at Nottingham University (England) and FH Oberösterreich (Austria).
 
 Dan is currently a Principal Designer at [Stedi](https://stedi.com), working primarily on branding. He previously worked with startups through his studio, [DaaS (Graphics)](https://daas.graphics/) aka Dan as a Service. The studio’s work spanned creative direction, design leadership, branding, websites, marketing and product, with a focus on typography, craft and enduring design.
 
@@ -12,7 +12,7 @@ Dan is currently a Principal Designer at [Stedi](https://stedi.com), working pri
 
 ## Skills
 
-Design: branding and identity, creative direction, design systems, websites and product UI, marketing and campaigns, conferences and events, swag and collateral, logos and illustration.
+Graphic design, branding and identity, creative direction, design systems, websites and product UI, marketing and campaigns, conferences and events, swag and collateral, logos and illustration.
 
 ## Pages
 
@@ -35,7 +35,7 @@ Design: branding and identity, creative direction, design systems, websites and 
 
 ## Experience
 
-Recent and past roles include: Stedi Principal Designer (Brand, current); DaaS (Graphics) Founder / Creative Director; Axiom Head of Design; Stedi Design Lead; Springload Creative Director; Koordinates Head of Design; Xero Creative Director; Tigerspike Creative Director; Flightless Designer / Frontend Engineer; The D.A. Co-founder / Designer.
+Recent and past roles include: Stedi – Principal Designer (Brand); DaaS (Graphics) – Founder / Creative Director; Axiom – Head of Design; Stedi – Design Lead; Springload – Creative Director; Koordinates – Head of Design; Xero – Creative Director; Tigerspike – Design Director; Flightless – Designer / Frontend Engineer; The D.A. – Co-founder / Designer.
 
 ## Related
 
@@ -53,6 +53,6 @@ Recent and past roles include: Stedi Principal Designer (Brand, current); DaaS (
 
 ## Site
 
-Version 5.0 (WIP) — static HTML, CSS and JavaScript on GitHub Pages. Previous version archived at `/archiving/v4/`.
+Version 5.0 (WIP) — static HTML, CSS, and JavaScript on GitHub Pages. Previous version archived at `/archiving/v4/`.
 
 - [GitHub: dan.newman.is](https://github.com/danserif/dan.newman.is): Source.
