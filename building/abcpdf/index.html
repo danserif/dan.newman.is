@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+
+	<title>ABC.PDF (APP)</title>
+
+	<meta name="description" content="A) Add your details. B) Bill your work. C) Export a PDF." />
+	<meta name="author" content="Dan Newman" />
+	<meta name="copyright" content="Copyright Dan Newman, 2026" />
+
+	<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "WebApplication",
+				"name": "ABC.PDF",
+				"url": "https://dan.newman.is/building/abcpdf/",
+				"description": "A) Add your details. B) Bill your work. C) Export a PDF.",
+				"image": "https://dan.newman.is/filing/v5/images/opengraph-image-abcpdf.png",
+				"applicationCategory": "BusinessApplication",
+				"operatingSystem": "Any",
+				"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+				"isPartOf": { "@id": "https://dan.newman.is/#website" },
+				"author": { "@type": "Person", "@id": "https://dan.newman.is/#person", "name": "Dan Newman" }
+			}
+		</script>
+
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+	<link rel="canonical" href="https://dan.newman.is/building/abcpdf/" />
+
+	<script>
+		(function () {
+			try {
+				var savedMode = localStorage.getItem("colorMode");
+				if (savedMode === "light") document.documentElement.classList.add("light-mode");
+			} catch (e) { }
+		})();
+	</script>
+
+	<link rel="stylesheet" href="/filing/v5/css/styles.css" />
+	<link rel="stylesheet" href="/building/abcpdf/abcpdf.css" />
+	<link rel="preload" href="/filing/v5/fonts/berkeley-mono-regular.woff2" as="font" type="font/woff2" crossorigin />
+	<link rel="preload" href="/filing/v5/fonts/die-grotesk-a-regular.woff2" as="font" type="font/woff2" crossorigin />
+
+	<link rel="icon" type="image/svg+xml" href="/filing/v5/icons/icon.svg">
+	<link rel="icon" type="image/png" href="/filing/v5/icons/icon.png" sizes="1024x1024" />
+	<link rel="icon" type="image/png" href="/filing/v5/icons/favicon-16x16.png" sizes="16x16" />
+	<link rel="icon" type="image/png" href="/filing/v5/icons/favicon-32x32.png" sizes="32x32" />
+	<link rel="apple-touch-icon" href="/filing/v5/icons/apple-touch-icon.png" sizes="180x180" />
+	<link rel="mask-icon" href="/filing/v5/icons/safari-pinned-tab.svg" color="#000000" />
+
+	<meta name="theme-color" content="#000000" />
+
+	<meta property="og:title" content="ABC.PDF (APP)" />
+	<meta property="og:description" content="A) Add your details. B) Bill your work. C) Export a PDF." />
+	<meta property="og:url" content="https://dan.newman.is/building/abcpdf/" />
+	<meta property="og:image" content="https://dan.newman.is/filing/v5/images/opengraph-image-abcpdf.png" />
+	<meta property="og:site_name" content="dan.newman.is" />
+
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="ABC.PDF (APP)" />
+	<meta name="twitter:description" content="A) Add your details. B) Bill your work. C) Export a PDF." />
+	<meta name="twitter:image" content="https://dan.newman.is/filing/v5/images/opengraph-image-abcpdf.png" />
+	<meta name="twitter:site" content="@danserif" />
+
+	<script src="https://cdn.usefathom.com/script.js" data-site="NJPLLGHN" defer></script>
+</head>
+
+<!-- \m/ Thanks for looking at the code. Press M: to switch modes, C: to check the time, and D: to see the letter D. \m/ -->
+
+<body class="page abcpdf-page" id="top">
+
+	<!-- HEADER -->
+	<header class="info">
+		<div class="row">
+			<span class="label"><span class="opacity-25">&gt; https://</span></span>
+			<span class="site-path"><a href="/">dan.newman.is</a> <span class="opacity-50"><span class="opacity-15">/</span>
+					<span class="site-path-mid">building</span>
+					<span class="opacity-15">/</span> abcpdf <span class="opacity-15">/</span></span></span>
+			<nav class="header-links desktop-only">
+				<ul>
+					<li><span class="opacity-25">Mode:</span> <a href="#" class="mode-dark">Dark</a> <span class="opacity-25">/</span> <a href="#" class="mode-light">Light</a></li>
+					<li><span class="opacity-25">Contact:</span> <a href="mailto:dan@newman.is">Email</a></li>
+					<li><span class="opacity-25">Follow:</span> <a href="https://linkedin.com/in/danserif" target="_blank">LinkedIn</a> <span class="opacity-25">/</span> <a href="https://twitter.com/danserif" target="_blank">Twitter</a></li>
+					<li class="header-time"><span class="opacity-25">&#9719;</span> <a href="#" id="nz-time-link"><span id="nz-time"></span></a> <span class="opacity-25" id="nz-tz"></span></li>
+					<li class="header-letter-d"><button type="button" class="letter-d-overlay-trigger"> <span class="opacity-25">U+0044</span></button></li>
+				</ul>
+			</nav>
+		</div>
+	</header>
+
+	<div class="page-content">
+
+		<section class="abcpdf-app" id="abcpdf">
+
+			<!-- INTRO -->
+			<div class="abcpdf-intro">
+				<h1><span class="opacity-15">$</span> <span id="abcpdf-title" class="abcpdf-title-glitch" aria-label="ABC.PDF">ABC.PDF</span> <span class="opacity-25">(APP)</span></h1>
+				<p class="font-grotesk-a">A minimal <span class="mono opacity-50">.pdf</span> generator for making and saving invoices in your browser.</p>
+				<p class="font-berkeley opacity-50">A<span class="opacity-25">)</span> Add your details. B<span class="opacity-25">)</span> Bill your work. C<span class="opacity-25">)</span> Export a PDF.</p>
+			</div>
+
+			<!-- TOOLBAR -->
+			<div class="abcpdf-toolbar">
+				<p class="toolbar-title"><a href="#top" aria-label="ABC.PDF, back to top"><span class="opacity-25">$</span> ABC.PDF</a></p>
+				<p class="toolbar-record"><span class="toolbar-status" id="save-status" aria-live="polite"></span><span class="toolbar-record-sep" id="toolbar-record-sep" hidden aria-hidden="true"> / </span><span id="active-id"></span></p>
+				<!-- Phones: a hamburger dropdown. Wider screens: the links in a row. -->
+				<div class="toolbar-menu">
+					<button type="button" class="toolbar-menu-btn" id="btn-menu" aria-label="Menu" aria-expanded="false" aria-controls="toolbar-links"><span class="opacity-25">[</span>&equiv;<span class="opacity-25">]</span></button>
+					<p class="toolbar-links" id="toolbar-links"><a href="#abcpdf-about">Info</a> <span class="opacity-25">/</span> <a href="#abcpdf-settings">Settings</a> <span class="opacity-25">/</span> <a href="#abcpdf-backup">Data</a></p>
+				</div>
+				<div class="toolbar-buttons">
+					<button type="button" id="btn-new">New Invoice</button>
+					<button type="button" id="btn-export" class="primary">Export PDF</button>
+				</div>
+			</div>
+
+			<!-- WORKSPACE -->
+			<div class="abcpdf-workspace">
+
+				<!-- EDITOR -->
+				<div class="abcpdf-edit">
+					<section class="block" aria-label="Invoice editor">
+						<h3 class="section-label"><span class="abcpdf-glyph">+</span> Contacts</h3>
+
+						<div class="grid-2">
+							<div>
+								<label for="from-company">From: Company</label>
+								<input type="text" id="from-company" data-path="from.company" autocomplete="organization" />
+								<label for="from-name">Name</label>
+								<input type="text" id="from-name" data-path="from.name" autocomplete="name" />
+								<label for="from-address">Address</label>
+								<textarea id="from-address" data-path="from.address" rows="3"></textarea>
+							</div>
+							<div>
+								<label for="to-company">To: Company</label>
+								<input type="text" id="to-company" data-path="to.company" autocomplete="off" />
+								<label for="to-name">Name</label>
+								<input type="text" id="to-name" data-path="to.name" autocomplete="off" />
+								<label for="to-address">Address</label>
+								<textarea id="to-address" data-path="to.address" rows="3"></textarea>
+							</div>
+						</div>
+
+						<h3 class="section-label"><span class="abcpdf-glyph">#</span> Details</h3>
+
+						<div class="grid-2 grid-pair">
+							<div>
+								<label for="invoice-id">Invoice ID</label>
+								<input type="text" id="invoice-id" data-path="invoiceId" />
+							</div>
+							<div>
+								<label for="issue-date">Issue Date</label>
+								<input type="text" id="issue-date" data-path="issueDate" autocomplete="off" spellcheck="false" />
+							</div>
+						</div>
+						<div class="grid-2 grid-pair">
+							<div>
+								<label for="due-date">Due</label>
+								<input type="text" id="due-date" data-path="dueDate" />
+							</div>
+							<div>
+								<label for="invoice-currency">Currency</label>
+								<select id="invoice-currency" data-path="currency" aria-label="Invoice currency">
+									<option value="USD">USD — US Dollar</option>
+									<option value="NZD">NZD — New Zealand Dollar</option>
+									<option value="AUD">AUD — Australian Dollar</option>
+									<option value="EUR">EUR — Euro</option>
+									<option value="GBP">GBP — British Pound</option>
+									<option value="CAD">CAD — Canadian Dollar</option>
+								</select>
+							</div>
+						</div>
+						<div>
+							<label for="subject">Subject</label>
+							<input type="text" id="subject" data-path="subject" />
+						</div>
+
+						<h3 class="section-label"><span class="abcpdf-glyph">&equiv;</span> Items</h3>
+
+						<table class="line-items" id="line-items-table" aria-label="Line items">
+							<thead>
+								<tr>
+									<th class="col-type">Type</th>
+									<th class="col-desc">Description</th>
+									<th class="col-qty">Qty</th>
+									<th class="col-price">Unit</th>
+									<th class="col-amt">Amount</th>
+								</tr>
+							</thead>
+							<tbody id="line-items-body"></tbody>
+						</table>
+						<div class="row-tools">
+							<a href="#" id="btn-add-line"><span class="opacity-25">[</span>+<span class="opacity-25">]</span> Add
+								row</a>
+							<a href="#" id="btn-remove-line"><span class="opacity-25">[</span>-<span class="opacity-25">]</span> Remove last row</a>
+						</div>
+
+						<h3 class="section-label"><span class="abcpdf-glyph">%</span> Totals</h3>
+
+						<div class="grid-2">
+							<div class="totals-edit">
+								<div class="totals-tax-block">
+									<div class="totals-row totals-row--tax" role="group" aria-label="Tax rate and discount">
+										<div class="field">
+											<label for="tax-rate">Tax Rate <span class="label-hint">(%)</span></label>
+											<input type="number" id="tax-rate" data-path="taxRate" min="0" step="0.01" value="0" inputmode="decimal" />
+										</div>
+										<div class="field">
+											<label for="discount">Discount <span class="label-hint" id="discount-currency">($)</span></label>
+											<input type="number" id="discount" data-path="discount" min="0" step="0.01" placeholder="optional" inputmode="decimal" title="Amount subtracted from subtotal plus tax" />
+										</div>
+									</div>
+									<p class="tax-hint muted">Tax = tax rate × subtotal. Discount is subtracted from the total after tax.</p>
+								</div>
+								<div class="totals-summary">
+									<div class="totals-line">
+										<span class="muted">Subtotal</span>
+										<span class="out" id="out-subtotal">—</span>
+									</div>
+									<div class="totals-line">
+										<span class="muted">Tax</span>
+										<span class="out" id="out-tax">—</span>
+									</div>
+									<div class="totals-line">
+										<span class="muted">Discount</span>
+										<span class="out" id="out-discount">—</span>
+									</div>
+									<div class="totals-line totals-line--strong">
+										<span class="muted">Total</span>
+										<span class="out" id="out-total">—</span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<h3 class="section-label"><span class="abcpdf-glyph">*</span> Notes</h3>
+
+						<div class="notes-field">
+							<label for="notes">Text <span class="label-hint">(Markdown Supported)</span></label>
+							<textarea id="notes" data-path="notes" rows="14"></textarea>
+						</div>
+					</section>
+				</div>
+
+				<!-- PREVIEW -->
+				<aside class="abcpdf-preview" aria-labelledby="preview-title">
+					<div class="invoice-wrap" id="invoice-wrap">
+						<h3 id="preview-title" class="section-label"><span class="abcpdf-glyph">~</span> Preview</h3>
+						<p class="field-label" aria-hidden="true">PDF <span class="label-hint">(A4)</span></p>
+						<section id="invoice" class="invoice-sheet" aria-label="Invoice"></section>
+					</div>
+				</aside>
+			</div>
+
+			<!-- HISTORY / CREDITS -->
+			<section class="abcpdf-history" aria-labelledby="hist-title">
+				<h3 class="section-label"><span id="hist-title"><span class="abcpdf-glyph">$</span> Invoices</span> <span class="backup-reminder" id="backup-reminder" hidden><span id="backup-reminder-text"></span> <a href="#" id="btn-backup-reminder"><span class="underline">Download backup</span> <span aria-hidden="true"><span class="opacity-25">[</span>&darr;<span class="opacity-25">]</span></span></a></span></h3>
+				<div class="history-table-wrap">
+					<table class="data" id="history-table" aria-label="Saved invoices">
+						<thead>
+							<tr>
+								<th>Client</th>
+								<th>Subject</th>
+								<th>Invoice ID</th>
+								<th>Date</th>
+								<th>Status</th>
+								<th class="col-currency">Currency</th>
+								<th class="num">Amount</th>
+								<th><span class="visually-hidden">Actions</span></th>
+							</tr>
+						</thead>
+						<tbody id="history-body"></tbody>
+					</table>
+				</div>
+				<div class="row-tools">
+					<a href="#" id="btn-history-more" hidden><span class="opacity-25">[</span>+<span class="opacity-25">]</span> Show
+						more <span class="opacity-25" id="history-count"></span></a>
+				</div>
+
+				<div class="abcpdf-lower">
+					<div class="abcpdf-credits">
+						<h3 class="section-label"><span class="abcpdf-glyph">?</span> Credits <span class="opacity-15">/</span> Privacy</h3>
+						<p class="abcpdf-hint opacity-50"><span class="opacity-75">ABC.PDF</span> was built by <a href="https://dan.newman.is/" class="underline opacity-75">Dan Newman</a> and is typeset in <a href="https://usgraphics.com/products/berkeley-mono" target="_blank" class="underline opacity-75">Berkeley Mono</a> by U.S. Graphics. <span class="opacity-25">\m/</span></p>
+						<p class="abcpdf-hint opacity-50 text-balanced">Invoices are saved in this browser only. I can’t see your invoices or access your data. <span class="opacity-75">ABC.PDF</span> is the invoice tool I use to run <a href="https://daas.graphics" class="underline opacity-75">DaaS</a> <span class="opacity-25">(Graphics).</span></p>
+						<p class="abcpdf-hint opacity-50 text-balanced">You can read more <a href="#abcpdf-about" class="underline opacity-75">info</a> about how it works, back up your <a href="#abcpdf-backup" class="underline opacity-75">data</a>, and edit your <a href="#abcpdf-settings" class="underline opacity-75">settings</a>. </p>
+					</div>
+				</div>
+			</section>
+
+			<!-- INFO / SETTINGS / DATA -->
+			<dialog class="abcpdf-modal" id="abcpdf-modal" aria-label="ABC.PDF" tabindex="-1">
+				<div class="abcpdf-modal-inner">
+					<div class="abcpdf-modal-head">
+						<div class="abcpdf-modal-tabs section-label" role="tablist" aria-label="ABC.PDF">
+							<button type="button" class="abcpdf-modal-tab" role="tab" id="tab-about" aria-controls="abcpdf-about" data-tab="abcpdf-about">Info</button>
+							<span class="abcpdf-modal-tab-sep" aria-hidden="true">/</span>
+							<button type="button" class="abcpdf-modal-tab" role="tab" id="tab-settings" aria-controls="abcpdf-settings" data-tab="abcpdf-settings">Settings</button>
+							<span class="abcpdf-modal-tab-sep" aria-hidden="true">/</span>
+							<button type="button" class="abcpdf-modal-tab" role="tab" id="tab-backup" aria-controls="abcpdf-backup" data-tab="abcpdf-backup">Data</button>
+						</div>
+						<button type="button" class="abcpdf-modal-close" data-close-modal aria-label="Close"><span class="opacity-25">[</span>&times;<span class="opacity-25">]</span></button>
+					</div>
+
+					<div class="abcpdf-modal-panel" role="tabpanel" id="abcpdf-about" aria-labelledby="tab-about">
+						<div class="abcpdf-about-section">
+							<p class="field-label">How it works</p>
+							<ol class="abcpdf-steps">
+								<li><span>Add your details. Save them as the default in <a href="#abcpdf-settings" class="underline">settings</a>.</span></li>
+								<li><span>Bill your work. Add a row for each item.</span></li>
+								<li><span>Export a PDF. Duplicate, edit, repeat.</span></li>
+							</ol>
+							<p class="abcpdf-hint opacity-50">You can mark each invoice as draft, sent, or paid in the invoices list. Each invoice has one tax rate, an option to add discounts, and the ability to bill in common currencies. You can add a custom footer in settings and pick either a black or white template. Notes support Markdown <span class="opacity-25">(bold, lists, links, code).</span></p>
+						</div>
+
+						<div class="abcpdf-about-section">
+							<p class="field-label">RIP Harvest</p>
+							<p class="abcpdf-hint">ABC.PDF was built after Bending Spoons purchased Harvest, raised prices, and restricted exporting PDFs. Exporting PDFs should be free and as simple as ABC.</p>
+						</div>
+
+						<div class="abcpdf-about-section">
+							<p class="field-label">Data &amp; Backup</p>
+							<p class="abcpdf-hint">Your invoices are saved in this browser only. Download your <a href="#abcpdf-backup" class="underline">data</a> to backup.</p>
+						</div>
+
+						<div class="abcpdf-about-section">
+							<p class="field-label">Download &amp; Source</p>
+							<p class="abcpdf-hint">Coming soon. Download ABC.PDF to run it yourself, or view the source code.</p>
+							<!-- Hidden until the download and repo exist: remove "hidden" and swap each for <a class="abcpdf-btn-link" href="…"> -->
+							<div class="history-tools abcpdf-about-actions" hidden>
+								<button type="button" disabled>Download ZIP</button>
+								<button type="button" disabled>View source code</button>
+							</div>
+						</div>
+
+						<div class="abcpdf-about-section">
+							<p class="field-label">Credits</p>
+							<p class="abcpdf-hint">PDFs by <a href="https://github.com/bpampuch/pdfmake" target="_blank" class="underline">pdfmake</a>. Markdown by <a href="https://github.com/markedjs/marked" target="_blank" class="underline">marked</a>.</p>
+						</div>
+					</div>
+
+					<div class="abcpdf-modal-panel" role="tabpanel" id="abcpdf-settings" aria-labelledby="tab-settings" hidden>
+						<p class="field-label">Your defaults</p>
+						<p class="abcpdf-hint settings-intro">These values fill in new invoices <span class="opacity-50">(sender details, currency, due line, and default notes).</span> Saved invoices keep what they already have unless you change them. Date format, PDF colour, and footer apply to every invoice.</p>
+
+						<form id="form-settings" class="settings-form" novalidate>
+							<div class="grid-2">
+								<div>
+									<label for="set-from-company">From: Company</label>
+									<input type="text" id="set-from-company" autocomplete="organization" />
+								</div>
+								<div>
+									<label for="set-from-name">Name <span class="opacity-25">/</span> Contact</label>
+									<input type="text" id="set-from-name" autocomplete="name" />
+								</div>
+							</div>
+							<label for="set-from-address">Address</label>
+							<textarea id="set-from-address" rows="3"></textarea>
+
+							<div class="grid-2 grid-pair">
+								<div>
+									<label for="set-currency">Currency</label>
+									<select id="set-currency" aria-label="Default currency">
+										<option value="USD">USD — US Dollar</option>
+										<option value="NZD">NZD — New Zealand Dollar</option>
+										<option value="AUD">AUD — Australian Dollar</option>
+										<option value="EUR">EUR — Euro</option>
+										<option value="GBP">GBP — British Pound</option>
+										<option value="CAD">CAD — Canadian Dollar</option>
+									</select>
+								</div>
+								<div>
+									<label for="set-due">Default due text</label>
+									<input type="text" id="set-due" placeholder="Upon receipt" />
+								</div>
+							</div>
+							<div class="grid-2 grid-pair">
+								<div>
+									<label for="set-date-format">Date format</label>
+									<select id="set-date-format" aria-label="Date format for displayed invoice dates">
+										<option value="DMY_SLASH">DD/MM/YYYY</option>
+										<option value="YMD_DASH">YYYY-MM-DD</option>
+									</select>
+								</div>
+								<div>
+									<label for="set-pdf-colour">PDF colour</label>
+									<select id="set-pdf-colour" aria-label="PDF colour">
+										<option value="white">White</option>
+										<option value="black">Black</option>
+									</select>
+								</div>
+							</div>
+
+							<label for="set-default-notes">Default notes <span class="label-hint">(Markdown supported)</span></label>
+							<textarea id="set-default-notes" rows="5" placeholder="Payment instructions, bank details, etc."></textarea>
+
+							<div class="grid-2 grid-pair grid-footer">
+								<div>
+									<label for="set-initials">Initials</label>
+									<input type="text" id="set-initials" maxlength="8" placeholder="A.B.C." autocomplete="off" />
+								</div>
+								<div>
+									<label for="set-footer">Footer</label>
+									<textarea id="set-footer" rows="1" placeholder="Email, phone, website, etc."></textarea>
+								</div>
+							</div>
+
+							<div class="modal-actions">
+								<button type="submit" class="primary">Save settings</button>
+								<p class="muted" id="save-msg" aria-live="polite"></p>
+							</div>
+						</form>
+					</div>
+
+					<div class="abcpdf-modal-panel" role="tabpanel" id="abcpdf-backup" aria-labelledby="tab-backup" hidden>
+						<div class="abcpdf-about-section">
+							<p class="field-label">Where is your data?</p>
+							<p class="abcpdf-hint">Your invoices and settings are saved in this browser, on this device. There’s no account and no server saving or syncing your invoices. Export invoices as PDFs or download a JSON file to backup your data.</p>
+						</div>
+
+						<div class="abcpdf-about-section">
+							<p class="field-label">How to remove your data?</p>
+							<p class="abcpdf-hint">Clearing your browser’s saved site data, or closing a private window will delete your invoices. Safari can also clear your data after seven days without a visit.</p>
+						</div>
+
+						<div class="abcpdf-about-section">
+							<p class="field-label">How to backup your data?</p>
+							<p class="abcpdf-hint">Download everything as a JSON file. Restore it here, or in another browser. Restoring replaces the data in your browser.</p>
+							<p id="backup-log-title" class="backup-log-title">Latest:</p>
+							<ul id="backup-log" class="backup-log muted" aria-live="polite" aria-labelledby="backup-log-title"></ul>
+						</div>
+
+						<div class="modal-actions">
+							<button type="button" id="btn-backup-download" class="primary">Download backup</button>
+							<button type="button" id="btn-backup-restore">Restore backup</button>
+							<input type="file" id="backup-file-input" accept=".json,application/json" hidden />
+							<p class="muted" id="backup-restore-status" aria-live="polite"></p>
+						</div>
+					</div>
+				</div>
+			</dialog>
+		</section>
+
+		<!-- FOOTER -->
+		<footer>
+			<a href="/"><img class="logo" src="/filing/v5/assets/logo.svg" alt="DAN" width="110" height="82" /></a>
+			<p class="logo-caption"><span class="opacity-15">&#8985;</span> <span class="opacity-25">/logo.svg</span> <span class="opacity-15">(Braun &amp; Dieter Rams Homage)</span></p>
+			<p class="arrow"><a href="#top">&uarr;</a></p>
+			<p class="footer-meta"><span class="opacity-25">E:</span> <a href="mailto:dan@newman.is"><span class="opacity-25">mailto:</span> <span class="opacity-50">dan</span> <span class="opacity-25">[at]</span> <span class="opacity-50">newman</span> <span class="opacity-25">[dot]</span> <span class="opacity-50">is</span> <span class="opacity-25">&rarr;</span></a> <br /> <span class="opacity-25">M:</span> <a href="#" class="mode-dark">Dark</a> <span class="opacity-25">/</span> <a href="#" class="mode-light">Light</a>&nbsp;&nbsp;&nbsp;<span class="opacity-25">V:</span> <span class="opacity-50">5.0</span> <span class="opacity-25">(WIP) /</span> <a href="/archiving/v4/" class="opacity-50">4.0</a> <span class="opacity-25">(Archived)</span></p>
+			<p class="footer-credit"><button type="button" class="letter-d-overlay-trigger"> Brought to you by the letter D <span class="opacity-25">(U+0044).</span> </button><br /> <span class="opacity-25">Copyright &copy; 1982&mdash;2026.</span></p>
+		</footer>
+
+	</div>
+
+	<div class="letter-d-overlay" id="letter-d-overlay" aria-hidden="true"></div>
+
+	<script src="/building/abcpdf/vendor/marked.min.js"></script>
+	<script src="/building/abcpdf/vendor/purify.min.js"></script>
+	<script src="/building/abcpdf/pdf.js"></script>
+	<script src="/building/abcpdf/app.js"></script>
+	<script src="/filing/v5/js/main.js" defer></script>
+	<script src="/filing/v5/js/clock.js" defer></script>
+
+</body>
+
+</html>

@@ -1,0 +1,2069 @@
+/* ABC.PDF — /building/abcpdf/
+   Scoped to .abcpdf-app and mapped onto the site tokens, so dark / light / accent modes come from styles.css.
+   FILE MAP
+   — 1. Tokens + shell (intro, toolbar, workspace)
+   — 2. Section labels, fields, buttons
+   — 3. Custom select + date picker
+   — 4. Line items + totals
+   — 5. History, settings modal, backup, credits
+   — 6. Invoice sheet (screen preview follows mode; print is black on white)
+   — 7. Responsive: ≤2660, ≤1640, ≤1080, ≤640
+   — 8. Print */
+
+/* ==========================================================================
+   1. TOKENS + SHELL
+   ========================================================================== */
+
+/* Real bold and italic for the invoice preview, to match the PDF (the site stylesheet only has Regular). */
+@font-face {
+	font-family: "Berkeley Mono";
+	src: url("/filing/v5/fonts/berkeley-mono-bold.woff2") format("woff2");
+	font-weight: bold;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Berkeley Mono";
+	src: url("/filing/v5/fonts/berkeley-mono-italic.woff2") format("woff2");
+	font-weight: normal;
+	font-style: italic;
+	font-display: swap;
+}
+
+.abcpdf-app {
+	--control-border: var(--color-border);
+	--muted: var(--opacity-50);
+	--abcpdf-gap: clamp(1.5rem, 3vw, 3rem);
+	--abcpdf-sticky-top: var(--abcpdf-header-h, 0px);
+
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap-section);
+	max-width: var(--max-width);
+	margin: 0 auto;
+	padding: var(--gap-section) var(--padding-x);
+	width: 100%;
+	box-sizing: border-box;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+/* Match danscii: light mode controls sit on a slightly darker border than the page rules. */
+:root.light-mode:not(.accent-bg) .abcpdf-app {
+	--control-border: #ddd;
+}
+
+.abcpdf-app .visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Intro — same scale as .danscii-intro */
+.abcpdf-intro {
+	max-width: 1120px;
+	margin: clamp(2.5rem, 6vw, 5rem) 0 2.5rem;
+}
+
+.abcpdf-intro h1 {
+	font-family: "Berkeley Mono", monospace;
+	font-size: clamp(1.75rem, 3.25vw, 2.25rem);
+	line-height: 1.2;
+	letter-spacing: 0.02em;
+	margin: 0 0 1.25rem;
+	font-weight: normal;
+	color: var(--color-text);
+}
+
+/* Same as .danscii-title-glitch — fixed width so the glitch doesn't shift (APP) */
+.abcpdf-title-glitch {
+	display: inline-block;
+	min-width: 7ch;
+	font-variant-numeric: tabular-nums;
+}
+
+.abcpdf-intro p {
+	margin: 0;
+	font-size: 18px;
+	line-height: 26px;
+	color: var(--opacity-90);
+}
+
+.abcpdf-intro p+p {
+	margin-top: 0.75rem;
+	font-size: 14px;
+	line-height: 22px;
+}
+
+/* Site header: scrolls away here, so only the app toolbar pins. Delete this block to pin both.
+   main.js still adds .is-stuck, so hold the resting padding or the page would jump. */
+.abcpdf-page {
+	--abcpdf-header-pad: 24px;
+}
+
+.page.abcpdf-page>header.info,
+.page.abcpdf-page>header.info.is-stuck {
+	position: static;
+	padding-top: var(--abcpdf-header-pad);
+	transition: none;
+}
+
+@media only screen and (min-width: 1081px) {
+	.abcpdf-page {
+		--abcpdf-header-pad: 32px;
+	}
+}
+
+@media only screen and (min-width: 1641px) {
+	.abcpdf-page {
+		--abcpdf-header-pad: 40px;
+	}
+}
+
+@media only screen and (min-width: 2661px) {
+	.abcpdf-page {
+		--abcpdf-header-pad: 48px;
+	}
+}
+
+/* Toolbar — snaps under the site URL bar exactly like the /a/designer filter bar:
+   same padding rhythm and 12/24 type, no top border (the header row draws that line),
+   full-bleed with an inset dashed rule once .is-stuck (toggled in app.js). */
+.abcpdf-toolbar {
+	position: sticky;
+	top: var(--abcpdf-header-h, 0px);
+	z-index: 490;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1.25rem;
+	padding: calc(var(--gap-section) - 2px) 0 calc(var(--gap-section) * 1.5);
+	background-color: var(--color-bg);
+	border-bottom: 1px dashed var(--color-border);
+	font-size: 12px;
+	line-height: 24px;
+	/* Only animate vertical padding — horizontal goes 0 ↔ padding-x when .is-stuck toggles */
+	transition: padding-top 0.2s ease, padding-bottom 0.2s ease;
+}
+
+/* Title only once the intro h1 has scrolled away */
+.toolbar-title {
+	display: none;
+	margin: 0;
+	flex: 0 0 auto;
+	color: var(--color-text);
+	font-size: 14px; /* matches the site header row */
+	white-space: nowrap;
+}
+
+/* Back to top. Inline padding makes it easier to tap without making the bar taller. */
+.toolbar-title a {
+	padding: 0.5rem 0;
+}
+
+.abcpdf-toolbar.is-stuck .toolbar-title {
+	display: block;
+	animation: abcpdf-modal-in 0.2s ease;
+}
+
+/* Compact buttons so the bar keeps the filter bar's height */
+.abcpdf-toolbar .toolbar-buttons button {
+	padding: 0.3rem 0.75rem;
+	line-height: 1.4;
+}
+
+@media only screen and (min-width: 1081px) {
+	/* Shorten a long client name rather than wrap the bar. */
+	.abcpdf-toolbar .toolbar-record {
+		flex: 1 1 0;
+	}
+
+	.abcpdf-toolbar.is-stuck {
+		box-sizing: border-box;
+		width: calc(100% + 2 * var(--padding-x));
+		max-width: none;
+		margin-left: calc(-1 * var(--padding-x));
+		margin-right: calc(-1 * var(--padding-x));
+		/* Keep top padding = resting so type doesn’t bump when the bar snaps under the URL row. */
+		padding: calc(var(--gap-section) - 2px) var(--padding-x) 18px;
+		border-bottom: none;
+	}
+
+	.abcpdf-toolbar.is-stuck::after {
+		content: "";
+		position: absolute;
+		left: var(--padding-x);
+		right: var(--padding-x);
+		bottom: 0;
+		height: 0;
+		border-bottom: 1px dashed var(--color-border);
+		pointer-events: none;
+	}
+}
+
+@media only screen and (max-width: 1080px) {
+	/* Same as the mobile filter bar: fixed 16px top, no padding transition
+	   (animated padding + sticky toggling drifts on mobile — daas.graphics pattern). */
+	.abcpdf-toolbar,
+	.abcpdf-toolbar.is-stuck {
+		padding-top: 16px;
+		padding-bottom: var(--gap-section);
+		transition: none;
+	}
+
+	/* "Invoice ID:" and "Status:" */
+	.toolbar-record-label,
+	.toolbar-record-client {
+		display: none;
+	}
+}
+
+.toolbar-record {
+	margin: 0;
+	min-width: 0;
+	color: var(--opacity-50);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.toolbar-record-value {
+	color: var(--opacity-90);
+}
+
+.toolbar-record-sep {
+	color: var(--opacity-25);
+}
+
+.toolbar-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	flex-shrink: 0;
+}
+
+.toolbar-menu {
+	flex-shrink: 0;
+	margin: 0 0.25rem 0 auto;
+}
+
+.abcpdf-app .toolbar-menu-btn {
+	display: none;
+}
+
+.toolbar-links {
+	margin: 0;
+	white-space: nowrap;
+	color: var(--opacity-75);
+}
+
+/* Workspace — editor | preview */
+.abcpdf-workspace {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: var(--abcpdf-gap);
+	align-items: start;
+	margin-top: 1.5rem;
+	/* Opening an invoice scrolls here: clear the pinned header and toolbar. */
+	scroll-margin-top: calc(var(--abcpdf-sticky-top) + var(--abcpdf-toolbar-h, 0px) + 1.5rem);
+}
+
+.abcpdf-edit,
+.abcpdf-preview {
+	min-width: 0;
+}
+
+/* Two columns: editor stretches to the preview height and Notes fills the gap,
+   so the textarea bottom lines up with the sheet (when the editor is shorter). */
+@media only screen and (min-width: 1081px) {
+	.abcpdf-edit {
+		align-self: stretch;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.abcpdf-edit>.block,
+	.abcpdf-edit .notes-field {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+	}
+
+	.abcpdf-app .abcpdf-edit .notes-field textarea {
+		flex: 1 1 auto;
+		margin-bottom: 0;
+	}
+}
+
+.abcpdf-preview {
+	position: sticky;
+	top: calc(var(--abcpdf-sticky-top) + var(--abcpdf-toolbar-h, 0px) + 1.5rem);
+}
+
+/* ==========================================================================
+   2. SECTION LABELS, FIELDS, BUTTONS
+   ========================================================================== */
+
+.abcpdf-app .section-label {
+	display: flex;
+	align-items: baseline;
+	gap: 1ch; /* one space */
+	margin: 2.5rem 0 1rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px dashed var(--color-border);
+}
+
+.abcpdf-app .block>.section-label:first-child,
+.abcpdf-app .invoice-wrap>.section-label:first-child,
+.abcpdf-history>.section-label:first-child {
+	margin-top: 0;
+}
+
+/* Beside the Invoices heading, when there are changes that aren't backed up */
+.backup-reminder {
+	margin-left: auto;
+	text-transform: none;
+	color: var(--opacity-50);
+}
+
+.backup-reminder[hidden] {
+	display: none;
+}
+
+.backup-reminder a {
+	color: var(--color-text);
+}
+
+.abcpdf-history>.section-label {
+	flex-wrap: wrap;
+}
+
+.abcpdf-glyph {
+	color: var(--opacity-15);
+}
+
+.abcpdf-app label,
+.abcpdf-app .field-label,
+.abcpdf-app .backup-log-title {
+	display: block;
+	margin: 0 0 0.35rem;
+	font-size: 11px;
+	line-height: 1.35;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--opacity-50);
+}
+
+.abcpdf-app .label-hint {
+	text-transform: none;
+	letter-spacing: 0;
+	opacity: 0.6;
+}
+
+.abcpdf-app input[type="text"],
+.abcpdf-app input[type="number"],
+.abcpdf-app textarea,
+.abcpdf-app select {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+	margin: 0 0 1rem;
+	padding: 0.4rem 0.65rem;
+	background: transparent;
+	border: 1px solid var(--control-border);
+	border-radius: 0;
+	color: var(--color-text);
+	font: inherit;
+	line-height: 1.5;
+}
+
+.abcpdf-app input[type="text"],
+.abcpdf-app input[type="number"] {
+	min-height: 2.45rem;
+}
+
+.abcpdf-app textarea {
+	min-height: 4.5rem;
+	resize: vertical;
+}
+
+/* Initials + footer in Settings */
+.abcpdf-app .grid-2.grid-footer {
+	grid-template-columns: 6rem minmax(0, 1fr);
+}
+
+/* Same height as a text input, with its first line centred the same way */
+.abcpdf-app #set-footer {
+	min-height: 2.45rem;
+	padding-block: calc((2.45rem - 2px - 1.5em) / 2);
+	field-sizing: content; /* grows with extra lines, where supported */
+}
+
+.abcpdf-app input::placeholder,
+.abcpdf-app textarea::placeholder {
+	color: var(--opacity-25);
+}
+
+/* Text fields keep the same border when focused (the caret shows focus). */
+.abcpdf-app input:focus,
+.abcpdf-app input:focus-visible,
+.abcpdf-app textarea:focus,
+.abcpdf-app textarea:focus-visible,
+.abcpdf-app select:focus {
+	outline: none;
+}
+
+.abcpdf-app :focus-visible {
+	outline: 1px solid var(--opacity-50);
+	outline-offset: 2px;
+}
+
+.abcpdf-app input[type="number"] {
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+
+.abcpdf-app input[type="number"]::-webkit-outer-spin-button,
+.abcpdf-app input[type="number"]::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+.abcpdf-app .grid-2 {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 0 1rem;
+}
+
+/* Buttons — same as .danscii-btn */
+/* :where() keeps this at (0,1,0) so .primary / .small and the picker buttons below win. */
+.abcpdf-app :where(button) {
+	appearance: none;
+	background: transparent;
+	border: 1px solid var(--control-border);
+	border-radius: 0;
+	color: var(--color-text);
+	font: inherit;
+	line-height: 1.15;
+	padding: 0.65rem 0.9rem;
+	cursor: pointer;
+	transition: opacity 0.2s ease;
+}
+
+.abcpdf-app :where(button):hover {
+	opacity: 0.7;
+}
+
+.abcpdf-app button.primary {
+	background: var(--color-text);
+	border-color: var(--color-text);
+	color: var(--color-bg);
+}
+
+.abcpdf-app button.primary:hover {
+	opacity: 0.85;
+}
+
+.abcpdf-app button.small {
+	padding: 0.3rem 0.55rem;
+	font-size: 11px;
+}
+
+.abcpdf-app .muted {
+	margin: 0.5rem 0 0;
+	color: var(--muted);
+}
+
+/* ==========================================================================
+   3. CUSTOM SELECT + DATE PICKER (markup built in app.js)
+   ========================================================================== */
+
+.abcpdf-app .field-select,
+.abcpdf-app .field-date {
+	position: relative;
+	width: 100%;
+	margin-bottom: 1rem;
+}
+
+.abcpdf-app .field-select-native,
+.abcpdf-app .field-date-native {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.abcpdf-app .field-select-trigger {
+	position: relative;
+	display: block;
+	width: 100%;
+	min-height: 2.45rem;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0.4rem 2rem 0.4rem 0.65rem;
+	background: transparent;
+	border: 1px solid var(--control-border);
+	border-radius: 0;
+	color: var(--color-text);
+	font: inherit;
+	line-height: 1.5;
+	text-align: left;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	transition: opacity 0.2s ease;
+}
+
+.abcpdf-app .field-select-trigger::after {
+	content: "\203A";
+	position: absolute;
+	right: 0.75rem;
+	top: 50%;
+	font-size: 1.25em;
+	line-height: 1;
+	opacity: 0.45;
+	transform: translateY(-50%) rotate(90deg);
+	transition: transform 0.15s ease;
+	pointer-events: none;
+}
+
+.abcpdf-app .field-select.is-open .field-select-trigger::after,
+.abcpdf-app .field-date.is-open .field-date-trigger::after {
+	transform: translateY(-50%) rotate(-90deg);
+}
+
+.abcpdf-app .field-select-trigger:hover {
+	opacity: 0.75;
+}
+
+/* Lists are position: fixed (set in app.js). Solid outline to match the fields. */
+.field-select-list {
+	margin: 0;
+	padding: 0.5rem 0;
+	list-style: none;
+	background-color: var(--color-bg);
+	border: 1px solid var(--control-border);
+	color: var(--opacity-50);
+	font: inherit;
+	font-size: 12px;
+	max-height: 14rem;
+	overflow-y: auto;
+	box-sizing: border-box;
+}
+
+.field-select-option {
+	padding: 0.4rem 0.65rem;
+	cursor: pointer;
+	transition: color 0.2s ease;
+}
+
+.field-select-option:hover,
+.field-select-option.is-current {
+	color: var(--opacity-75);
+}
+
+/* Keyboard only: marks the current option, even if it's already the chosen one. */
+.field-select-trigger:focus-visible+.field-select-list .is-current {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.field-select-option.is-selected,
+.field-select-option[aria-selected="true"] {
+	color: var(--color-text);
+}
+
+.abcpdf-app .field-date-trigger {
+	margin-bottom: 0;
+}
+
+.field-date-panel {
+	padding: 0.75rem;
+	background-color: var(--color-bg);
+	border: 1px solid var(--control-border);
+	color: var(--color-text);
+	font: inherit;
+	font-size: 12px;
+	box-sizing: border-box;
+}
+
+.field-date-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-bottom: 0.5rem;
+}
+
+.field-date-caption {
+	flex: 1 1 auto;
+	text-align: center;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--opacity-75);
+}
+
+.field-date-nav {
+	flex: 0 0 auto;
+	padding: 0.25rem 0.55rem;
+	line-height: 1;
+}
+
+.field-date-weekdays,
+.field-date-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+}
+
+.field-date-weekdays {
+	margin-bottom: 0.25rem;
+	font-size: 10px;
+	text-align: center;
+	text-transform: uppercase;
+	color: var(--opacity-25);
+}
+
+.field-date-weekdays span {
+	padding: 0.15rem 0;
+}
+
+.field-date-day {
+	padding: 0.4rem 0;
+	border: 0;
+	color: var(--opacity-75);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+	text-align: center;
+}
+
+.field-date-day:hover {
+	background: var(--opacity-15);
+	color: var(--color-text);
+}
+
+.field-date-day.is-outside {
+	color: var(--opacity-25);
+}
+
+.field-date-day.is-today {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.field-date-day.is-selected,
+.field-date-day.is-selected:hover {
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+
+.field-date-footer {
+	margin-top: 0.5rem;
+	padding-top: 0.5rem;
+	border-top: 1px dashed var(--color-border);
+	text-align: center;
+}
+
+.field-date-today {
+	padding: 0.3rem 0.65rem;
+	color: var(--opacity-75);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   4. LINE ITEMS + TOTALS
+   ========================================================================== */
+
+.abcpdf-app .line-items {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 0.5rem;
+}
+
+.abcpdf-app .line-items th,
+.abcpdf-app .line-items td {
+	border: 1px solid var(--control-border);
+	padding: 0.25rem 0.4rem;
+	vertical-align: middle;
+}
+
+.abcpdf-app .line-items th {
+	padding: 0.4rem 0.65rem;
+	font-size: 11px;
+	font-weight: normal;
+	text-align: left;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--opacity-50);
+}
+
+.abcpdf-app .line-items th.col-qty,
+.abcpdf-app .line-items th.col-price,
+.abcpdf-app .line-items th.col-amt {
+	text-align: right;
+}
+
+.abcpdf-app .line-items input {
+	min-height: 0;
+	margin: 0;
+	padding: 0.2rem 0.25rem;
+	border: 0;
+	background: transparent;
+}
+
+.abcpdf-app .line-items input:focus,
+.abcpdf-app .line-items input:focus-visible {
+	outline: none;
+}
+
+.abcpdf-app .line-items .col-qty,
+.abcpdf-app .line-items .col-price,
+.abcpdf-app .line-items .col-amt {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.abcpdf-app .line-items .col-qty input,
+.abcpdf-app .line-items .col-price input {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.abcpdf-app .line-items td.col-amt {
+	padding: 0.45rem 0.65rem 0.45rem 0.85rem;
+	color: var(--opacity-75);
+}
+
+/* Same column widths as the invoice sheet's table (section 6). On th only, so the phone cards stay fluid. */
+.abcpdf-app .line-items th.col-type {
+	width: 22%;
+}
+
+.abcpdf-app .line-items th.col-desc {
+	width: 41%;
+}
+
+.abcpdf-app .line-items th.col-qty {
+	width: 8%;
+}
+
+.abcpdf-app .line-items th.col-price {
+	width: 14%;
+}
+
+.abcpdf-app .line-items th.col-amt {
+	width: 15%;
+}
+
+.row-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.25rem;
+	margin-top: 0.75rem;
+}
+
+.row-tools a[hidden] {
+	display: none;
+}
+
+.row-tools a {
+	color: var(--opacity-75);
+}
+
+.totals-edit {
+	grid-column: 2;
+	min-width: 0;
+}
+
+.totals-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 0 1rem;
+	align-items: end;
+}
+
+.totals-row .field {
+	min-width: 0;
+}
+
+.abcpdf-app .tax-hint {
+	margin: 0;
+	font-size: 11px;
+	line-height: 1.45;
+}
+
+.totals-summary {
+	margin-top: 1rem;
+	border-top: 1px dashed var(--color-border);
+}
+
+.totals-line {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.45rem 0;
+	border-bottom: 1px dashed var(--color-border);
+	font-variant-numeric: tabular-nums;
+}
+
+.totals-line .muted {
+	margin: 0;
+}
+
+.totals-line .out {
+	color: var(--opacity-75);
+}
+
+.totals-line--strong .out {
+	color: var(--color-text);
+}
+
+/* ==========================================================================
+   5. HISTORY, SETTINGS MODAL, BACKUP, CREDITS
+   ========================================================================== */
+
+.abcpdf-history {
+	margin-top: 5rem;
+}
+
+.history-table-wrap {
+	overflow-x: auto;
+}
+
+.abcpdf-app table.data {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.abcpdf-app table.data th,
+.abcpdf-app table.data td {
+	padding: 0.55rem 0.75rem 0.55rem 0;
+	text-align: left;
+	vertical-align: middle;
+	border-bottom: 1px dashed var(--color-border);
+}
+
+.abcpdf-app table.data th {
+	font-weight: normal;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+	color: var(--opacity-25);
+}
+
+/* Rows open on click. The open invoice stays at full strength; the rest are dimmed. */
+.abcpdf-app table.data tbody tr {
+	cursor: pointer;
+}
+
+.abcpdf-app table.data td {
+	color: var(--opacity-50);
+	transition: color 0.2s ease;
+}
+
+.abcpdf-app table.data tr:hover td,
+.abcpdf-app table.data tr:focus-within td,
+.abcpdf-app table.data tr.is-active td {
+	color: var(--color-text);
+}
+
+.abcpdf-app table.data .row-open {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	line-height: inherit;
+	text-align: left;
+}
+
+.abcpdf-app table.data .row-open:hover {
+	opacity: 1;
+}
+
+/* Client gets the spare width; the buttons only take what they need. */
+@media only screen and (min-width: 1081px) {
+	.abcpdf-app table.data .col-client {
+		width: 26%;
+	}
+
+	.abcpdf-app table.data .col-actions {
+		width: 1%;
+		padding-right: 0;
+		padding-left: 3rem;
+	}
+
+	.abcpdf-app table.data .row-actions {
+		flex-wrap: nowrap;
+	}
+}
+
+.abcpdf-app table.data .field-select-trigger,
+.abcpdf-app table.data .row-actions button {
+	color: inherit;
+}
+
+.abcpdf-app table.data .num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.abcpdf-app table.data .col-currency {
+	width: 5.5rem;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.abcpdf-app table.data .field-select {
+	min-width: 6.5rem;
+	margin: 0;
+}
+
+.abcpdf-app table.data .field-select-trigger {
+	min-height: 0;
+	padding-top: 0.3rem;
+	padding-bottom: 0.3rem;
+}
+
+.abcpdf-app .row-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.35rem;
+}
+
+/* Credits (same width as one workspace column) */
+.abcpdf-lower {
+	max-width: calc((100% - var(--abcpdf-gap)) / 2);
+	margin-top: 4rem;
+}
+
+.abcpdf-lower .section-label {
+	margin-top: 0;
+}
+
+/* Info / Settings / Data modal — native <dialog>, opened with showModal() in app.js */
+/* Top-aligned like the danserif.com library modal, so swapping tabs only moves the bottom edge. */
+.abcpdf-modal {
+	--modal-top: clamp(32px, 8vh, 112px);
+	--modal-bottom: clamp(20px, 5vh, 40px);
+	--modal-pad-x: 1.5rem;
+	width: min(40rem, calc(100% - 2 * var(--padding-x)));
+	max-width: none;
+	max-height: calc(100dvh - var(--modal-top) - var(--modal-bottom));
+	margin: var(--modal-top) auto auto;
+	padding: 0;
+	overflow-y: auto;
+	background: var(--color-bg);
+	color: var(--color-text);
+	border: 1px solid var(--control-border);
+	border-radius: 0;
+	font: inherit;
+	font-size: 12px;
+	line-height: 1.5;
+	overscroll-behavior: contain;
+	/* Keeps fields clear of the pinned tabs and save bar when tabbing */
+	scroll-padding: 4.5rem 0 6rem;
+}
+
+.abcpdf-modal::backdrop {
+	background: var(--color-bg, #000);
+}
+
+.abcpdf-modal[open] {
+	animation: abcpdf-modal-in 0.2s ease;
+}
+
+@keyframes abcpdf-modal-in {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+:root.abcpdf-modal-open {
+	overflow: hidden;
+}
+
+/* Even line lengths */
+.abcpdf-app .text-balanced {
+	text-wrap: balance;
+}
+
+/* No stray last words */
+.abcpdf-intro p,
+.abcpdf-modal :is(p, li) {
+	text-wrap: pretty;
+}
+
+.abcpdf-modal-inner {
+	padding: 0 var(--modal-pad-x);
+}
+
+.abcpdf-modal-panel {
+	padding-bottom: 1.75rem;
+}
+
+/* The pinned buttons bring their own */
+#abcpdf-settings,
+#abcpdf-backup {
+	padding-bottom: 0;
+}
+
+/* Tabs + close stay pinned while the panel scrolls (library modal's .book-modal-nav). */
+.abcpdf-modal-head {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 0 calc(-1 * var(--modal-pad-x)) 1rem;
+	padding: 1.5rem var(--modal-pad-x) 0;
+	background: var(--color-bg);
+}
+
+.abcpdf-modal-head::after {
+	content: "";
+	position: absolute;
+	left: var(--modal-pad-x);
+	right: var(--modal-pad-x);
+	bottom: 0;
+	border-bottom: 1px dashed var(--color-border);
+	pointer-events: none;
+}
+
+.abcpdf-app .abcpdf-modal-head .section-label {
+	margin: 0;
+	padding-bottom: 0.5rem;
+	border-bottom: 0;
+}
+
+.abcpdf-app .abcpdf-modal-close {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--opacity-75);
+}
+
+/* The dialog takes focus when it opens (openModal() in app.js): no ring on it. */
+.abcpdf-modal:focus {
+	outline: none;
+}
+
+.abcpdf-app .abcpdf-modal-close:focus-visible {
+	outline: none;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Modal tabs — in the section-label style */
+.abcpdf-modal-tabs {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75em;
+}
+
+.abcpdf-app .abcpdf-modal-tab {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--opacity-25);
+	font: inherit;
+	line-height: inherit;
+	text-transform: inherit;
+	letter-spacing: inherit;
+	cursor: pointer;
+}
+
+.abcpdf-app .abcpdf-modal-tab:hover {
+	color: var(--opacity-50);
+	opacity: 1;
+}
+
+.abcpdf-app .abcpdf-modal-tab.is-active {
+	color: var(--color-text);
+	cursor: default;
+}
+
+.abcpdf-app .abcpdf-modal-tab:focus-visible {
+	outline: none;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.abcpdf-modal-tab-sep {
+	color: var(--opacity-15);
+}
+
+.abcpdf-modal-panel[hidden] {
+	display: none;
+}
+
+/* Info modal */
+.abcpdf-about-section+.abcpdf-about-section {
+	margin-top: 2rem;
+}
+
+.abcpdf-steps {
+	margin: 0 0 0.75rem;
+	padding: 0;
+	list-style: none;
+	counter-reset: abcpdf-step;
+	font-size: 12px;
+	line-height: 20px;
+	color: var(--opacity-75);
+}
+
+.abcpdf-steps li {
+	display: flex;
+	counter-increment: abcpdf-step;
+}
+
+/* Steps sit further apart than the lines within one. */
+.abcpdf-steps li+li {
+	margin-top: 0.35rem;
+}
+
+.abcpdf-steps li::before {
+	content: counter(abcpdf-step, upper-alpha) ")";
+	flex: 0 0 1.75em;
+	color: var(--opacity-25);
+}
+
+.abcpdf-about-actions {
+	margin-top: 1rem;
+}
+
+.abcpdf-about-actions[hidden] {
+	display: none;
+}
+
+.abcpdf-about-actions button:disabled {
+	color: var(--opacity-25);
+	cursor: default;
+	opacity: 1;
+}
+
+/* Link styled like the bordered buttons */
+.abcpdf-btn-link {
+	display: inline-block;
+	padding: 0.65rem 0.9rem;
+	border: 1px solid var(--control-border);
+	line-height: 1.15;
+	color: var(--color-text);
+}
+
+.abcpdf-app .settings-intro {
+	margin: 0 0 1.5rem;
+}
+
+/* Settings + Data buttons: pinned to the bottom of the modal; the content scrolls underneath. */
+.modal-actions {
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 1rem 0 max(1.5rem, env(safe-area-inset-bottom, 0px));
+	border-top: 1px dashed var(--color-border);
+	background: var(--color-bg);
+}
+
+.modal-actions button {
+	flex: 0 0 auto;
+}
+
+.abcpdf-app .modal-actions .muted {
+	margin: 0 0 0 0.5rem;
+}
+
+.abcpdf-about-section:has(+ .modal-actions) {
+	padding-bottom: 1.5rem;
+}
+
+.history-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.abcpdf-app .backup-log-title {
+	margin-top: 1.25rem;
+	padding-top: 1.25rem;
+	border-top: 1px dashed var(--color-border);
+}
+
+/* Nothing logged yet */
+.abcpdf-app .backup-log-title:has(+ #backup-log:empty) {
+	display: none;
+}
+
+#backup-log {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#backup-log:empty,
+#backup-restore-status:empty {
+	display: none;
+}
+
+/* Glyph | action / date
+   then  ⌙ file name (count) */
+#backup-log li[data-glyph] {
+	display: grid;
+	grid-template-columns: 1.5em minmax(0, 1fr);
+	align-items: baseline;
+}
+
+#backup-log li+li {
+	margin-top: 0.5rem;
+}
+
+#backup-log li[data-glyph]::before {
+	content: attr(data-glyph);
+	opacity: 0.5;
+}
+
+.backup-log-file {
+	grid-column: 2;
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 1ch;
+	position: relative;
+	padding-left: 1.5em;
+	color: var(--opacity-50);
+	overflow-wrap: anywhere;
+}
+
+.backup-log-file::before {
+	content: "⌙";
+	position: absolute;
+	left: 0;
+	color: var(--opacity-25);
+}
+
+.backup-log-sep,
+.backup-log-muted {
+	opacity: 0.5;
+}
+
+.abcpdf-hint {
+	margin: 0;
+	font-size: 12px;
+	line-height: 20px;
+}
+
+.abcpdf-hint+.abcpdf-hint {
+	margin-top: 0.75rem;
+}
+
+/* ==========================================================================
+   6. INVOICE SHEET
+   Screen: follows the site mode. Print: forced black on white (section 8).
+   The exported PDF is laid out separately in pdf.js: change one, change both.
+   ========================================================================== */
+
+.invoice-sheet {
+	/* Follows the site's light/dark mode. "PDF colour" in Settings only affects the export. */
+	--sheet-fg: var(--color-text);
+	--sheet-bg: var(--color-bg);
+	--sheet-line: var(--control-border);
+
+	font-family: "Berkeley Mono", monospace;
+	font-size: 8.25pt;
+	line-height: 1.38;
+	color: var(--sheet-fg);
+	background: var(--sheet-bg);
+	word-break: normal;
+	overflow-wrap: break-word;
+}
+
+@media screen {
+	.invoice-sheet {
+		width: 100%;
+		padding: 2.25rem;
+		border: 1px solid var(--sheet-line);
+		/* ISO A4 portrait; grows if content is taller. */
+		aspect-ratio: 210 / 297;
+		/* Pushes the footer to the bottom of the page */
+		display: flex;
+		flex-direction: column;
+	}
+
+	.invoice-sheet .inv-body {
+		flex: 1 0 auto;
+	}
+}
+
+.invoice-sheet .inv-title {
+	margin: 0 0 2rem;
+	font-size: 11pt;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+}
+
+.invoice-sheet .inv-columns {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 1rem 1.5rem;
+	margin-bottom: 2rem;
+}
+
+.invoice-sheet .inv-columns>.inv-block {
+	min-width: 0;
+}
+
+.invoice-sheet .inv-block h2 {
+	margin: 0 0 0.35rem;
+	font-size: 6.75pt;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+
+.invoice-sheet .inv-block p {
+	margin: 0;
+	overflow-wrap: break-word;
+}
+
+.invoice-sheet .inv-meta {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.2rem 1.25rem;
+	margin-bottom: 2rem;
+	font-size: 7.5pt;
+}
+
+.invoice-sheet .inv-meta dt {
+	margin: 0;
+	font-weight: 600;
+}
+
+.invoice-sheet .inv-meta dd {
+	margin: 0;
+}
+
+.invoice-sheet .inv-subject {
+	margin: 0 0 0.65rem;
+	font-size: 8.25pt;
+	font-weight: 600;
+}
+
+.invoice-sheet table.inv-table {
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: collapse;
+	margin-bottom: 1rem;
+	font-size: 7.75pt;
+}
+
+.invoice-sheet table.inv-table col.col-type {
+	width: 22%;
+}
+
+.invoice-sheet table.inv-table col.col-desc {
+	width: 41%;
+}
+
+.invoice-sheet table.inv-table col.col-qty {
+	width: 8%;
+}
+
+.invoice-sheet table.inv-table col.col-unit {
+	width: 14%;
+}
+
+.invoice-sheet table.inv-table col.col-amt {
+	width: 15%;
+}
+
+.invoice-sheet table.inv-table th,
+.invoice-sheet table.inv-table td {
+	padding: 0.3rem 0.35rem;
+	border: 1px solid var(--sheet-line);
+	text-align: left;
+	vertical-align: top;
+	overflow-wrap: break-word;
+	hyphens: none;
+}
+
+.invoice-sheet table.inv-table th {
+	font-size: 6.5pt;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.invoice-sheet table.inv-table .right {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Let "Unit price" wrap when the preview is narrow. */
+.invoice-sheet table.inv-table th.right {
+	white-space: normal;
+}
+
+.invoice-sheet .inv-totals-wrap {
+	display: flex;
+	justify-content: flex-end;
+	width: 100%;
+	margin-bottom: 0.25rem;
+}
+
+.invoice-sheet .inv-totals {
+	width: 28%;
+	min-width: 13.5rem;
+	max-width: 100%;
+	font-size: 7.75pt;
+	font-variant-numeric: tabular-nums;
+}
+
+.invoice-sheet .inv-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0.65rem;
+	padding: 0.15rem 0;
+	border-bottom: 1px solid var(--sheet-line);
+}
+
+.invoice-sheet .inv-totals-num {
+	flex: 0 0 auto;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.invoice-sheet .inv-row.total {
+	margin-top: 0.15rem;
+	font-weight: 700;
+	border-bottom-width: 2px;
+}
+
+.invoice-sheet .inv-notes {
+	margin-top: 3rem;
+	font-size: 7pt;
+}
+
+.invoice-sheet .inv-footer {
+	margin: 0;
+	padding-top: 2rem;
+	font-size: 7pt;
+}
+
+.invoice-sheet .inv-footer-mark {
+	display: inline-block;
+	margin-right: 2ch;
+	padding: 0 1ch;
+	background: var(--sheet-fg);
+	color: var(--sheet-bg);
+	print-color-adjust: exact;
+	-webkit-print-color-adjust: exact;
+}
+
+.inv-notes-body p {
+	margin: 0 0 0.55em;
+}
+
+.inv-notes-body p:last-child {
+	margin-bottom: 0;
+}
+
+/* Site reset strips list styles — restore them for Markdown notes. */
+.inv-notes-body ul,
+.inv-notes-body ol {
+	margin: 0.4em 0 0.55em;
+	padding-left: 1.15em;
+}
+
+/* A bold "·" from the font, flush with the text: smaller than the browser's disc, and the same as the PDF. */
+.inv-notes-body ul {
+	list-style: none;
+}
+
+.inv-notes-body ul>li {
+	position: relative;
+}
+
+.inv-notes-body ul>li::before {
+	content: "·";
+	position: absolute;
+	left: -1.15em;
+	font-weight: 700;
+}
+
+.inv-notes-body ol {
+	list-style: decimal;
+}
+
+.inv-notes-body li {
+	margin-bottom: 0.25em;
+}
+
+.inv-notes-body hr {
+	margin: 0.35rem 0 0.5rem;
+	border: 0;
+	border-top: 1px solid var(--sheet-line);
+}
+
+.inv-notes-body code {
+	font-size: 0.92em;
+}
+
+.inv-notes-body pre {
+	margin: 0.45em 0;
+	padding: 0.5em 0.55em;
+	border: 1px solid var(--sheet-line);
+	overflow-x: auto;
+	font-size: 6.5pt;
+}
+
+.inv-notes-body a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.inv-notes-body strong {
+	font-weight: 700;
+}
+
+.inv-notes-body em {
+	font-style: italic;
+}
+
+.inv-notes-body blockquote {
+	margin: 0.45em 0;
+	padding-left: 0.65em;
+	border-left: 2px solid var(--sheet-line);
+}
+
+.inv-notes-body h1,
+.inv-notes-body h2,
+.inv-notes-body h3,
+.inv-notes-body h4 {
+	margin: 0.65em 0 0.35em;
+	font-size: 1em;
+	font-weight: 600;
+}
+
+.inv-notes-body :is(h1, h2, h3, h4):first-child {
+	margin-top: 0;
+}
+
+/* ==========================================================================
+   7. RESPONSIVE
+   ========================================================================== */
+
+@media only screen and (max-width: 2660px) {
+	.abcpdf-intro p {
+		font-size: 16px;
+		line-height: 24px;
+	}
+
+	.abcpdf-intro p+p {
+		font-size: 13px;
+		line-height: 20px;
+	}
+}
+
+@media only screen and (max-width: 1640px) {
+	.abcpdf-intro p {
+		font-size: 15px;
+		line-height: 22px;
+	}
+
+	.abcpdf-intro p+p {
+		font-size: 12px;
+		line-height: 18px;
+	}
+}
+
+/* Stack: editor, preview, history */
+@media only screen and (max-width: 1080px) {
+	.abcpdf-workspace {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.abcpdf-preview {
+		position: static;
+	}
+
+	.abcpdf-lower {
+		max-width: none;
+	}
+
+	/* Invoices → cards:
+	   Client  | Amount
+	   Subject | Invoice ID
+	   Status  | Duplicate, Delete */
+	.abcpdf-app table.data thead {
+		display: none;
+	}
+
+	.abcpdf-app table.data,
+	.abcpdf-app table.data tbody {
+		display: block;
+	}
+
+	.abcpdf-app table.data tr {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			"client client amount"
+			"subject subject id"
+			"status actions actions";
+		gap: 0.35rem 1rem;
+		padding: 1rem 0;
+		border-bottom: 1px dashed var(--color-border);
+	}
+
+	/* The section label already draws a line above. */
+	.abcpdf-app table.data tr:first-child {
+		padding-top: 0;
+	}
+
+	.abcpdf-app table.data td {
+		min-width: 0;
+		padding: 0;
+		border: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.abcpdf-app table.data td.col-client {
+		grid-area: client;
+	}
+
+	.abcpdf-app table.data td.col-subject {
+		grid-area: subject;
+	}
+
+	.abcpdf-app table.data td.col-id {
+		grid-area: id;
+		max-width: 9rem;
+		text-align: right;
+	}
+
+	.abcpdf-app table.data td.col-currency,
+	.abcpdf-app table.data td.col-date {
+		display: none;
+	}
+
+	.abcpdf-app table.data td.col-amount {
+		grid-area: amount;
+	}
+
+	.abcpdf-app table.data td.col-status {
+		grid-area: status;
+		max-width: 12rem;
+		margin-top: 0.5rem;
+	}
+
+	.abcpdf-app table.data td.col-actions {
+		grid-area: actions;
+		margin-top: 0.5rem;
+	}
+
+	.abcpdf-app table.data .row-actions {
+		flex-wrap: nowrap;
+	}
+
+	.abcpdf-app table.data .row-actions button,
+	.abcpdf-app table.data .field-select-trigger {
+		min-height: 2.25rem;
+	}
+}
+
+@media only screen and (max-width: 640px) {
+	.abcpdf-intro p {
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	.abcpdf-intro p+p {
+		font-size: 11px;
+		line-height: 17px;
+	}
+
+	/* Toolbar: one line. Pinned, it reads ABC.PDF / ID / Status, then the hamburger. */
+	.abcpdf-toolbar {
+		flex-wrap: nowrap;
+		gap: 0.5rem;
+	}
+
+	.toolbar-title {
+		font-size: 12px;
+	}
+
+	.toolbar-title::after {
+		content: " /";
+		color: var(--opacity-25);
+	}
+
+	.toolbar-record {
+		flex: 1 1 0;
+	}
+
+	.toolbar-menu {
+		position: relative;
+		margin: 0;
+	}
+
+	.toolbar-links {
+		display: none;
+		position: absolute;
+		top: calc(100% + 0.5rem);
+		right: 0;
+		min-width: 10rem;
+		padding: 0.5rem 0;
+		background-color: var(--color-bg);
+		border: 1px solid var(--control-border);
+	}
+
+	.toolbar-menu.is-open .toolbar-links {
+		display: block;
+	}
+
+	/* The slashes between links */
+	.toolbar-links span {
+		display: none;
+	}
+
+	.toolbar-links a {
+		display: block;
+		padding: 0.5rem 0.75rem;
+	}
+
+	/* New Invoice + Export PDF: fixed bar at the bottom of the screen. */
+	.toolbar-buttons {
+		position: fixed;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		flex-wrap: nowrap;
+		gap: 0.5rem;
+		padding: 0.75rem var(--padding-x) calc(0.75rem + env(safe-area-inset-bottom, 0px));
+		background-color: var(--color-bg);
+	}
+
+	.toolbar-buttons::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		right: var(--padding-x);
+		left: var(--padding-x);
+		border-top: 1px dashed var(--color-border);
+	}
+
+	.abcpdf-toolbar .toolbar-buttons button {
+		flex: 1 1 0;
+		min-height: 2.5rem;
+		padding: 0.3rem 0.5rem;
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	/* Room to scroll the end of the footer clear of the bar. */
+	.abcpdf-page footer {
+		padding-bottom: calc(60px + 4rem + env(safe-area-inset-bottom, 0px));
+	}
+
+	/* Under the heading, where there's no room beside it */
+	.backup-reminder {
+		flex: 1 0 100%;
+		margin-left: 0;
+	}
+
+	/* Tap targets */
+	.row-tools a {
+		display: inline-block;
+		padding: 0.5rem 0;
+	}
+
+	.row-tools {
+		margin-top: 0.25rem;
+	}
+
+	.field-date-day {
+		padding: 0.65rem 0;
+	}
+
+	.field-date-nav {
+		padding: 0.6rem 0.9rem;
+	}
+
+	.field-select-option {
+		padding: 0.65rem;
+	}
+
+	.field-select-list {
+		max-height: 17rem;
+	}
+
+	/* Currency menus: just the code. */
+	.option-name {
+		display: none;
+	}
+
+	/* Negative margins cancel the tap padding, so the row stays 24px. */
+	.abcpdf-app .abcpdf-modal-tab {
+		margin: -0.6rem 0;
+		padding: 0.6rem 0;
+	}
+
+	/* [≡] and [×] share one box, so one replaces the other in the same spot. */
+	.abcpdf-app .toolbar-menu-btn,
+	.abcpdf-app .abcpdf-modal-close {
+		display: block;
+		flex: none;
+		margin: -0.5rem -0.75rem;
+		padding: 0.5rem 0.75rem;
+		border: 0;
+		background: transparent;
+		color: var(--opacity-75);
+		font: inherit;
+		font-size: 16px;
+		line-height: 24px;
+	}
+
+	/* Short fields stay side by side (.grid-pair, tax + discount); the rest stack. */
+	.abcpdf-app .grid-2:not(.grid-pair) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.totals-edit {
+		grid-column: 1;
+	}
+
+	/* Line items → cards: Type | Description, then Qty | Unit | Amount. */
+	.abcpdf-app .line-items thead {
+		display: none;
+	}
+
+	.abcpdf-app .line-items,
+	.abcpdf-app .line-items tbody {
+		display: block;
+	}
+
+	.abcpdf-app .line-items tr {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-areas:
+			"type desc desc"
+			"qty price amt";
+		gap: 0.75rem 0.5rem;
+		padding: 1rem 0;
+		border-bottom: 1px dashed var(--color-border);
+	}
+
+	.abcpdf-app .line-items tr:first-child {
+		padding-top: 0;
+	}
+
+	.abcpdf-app .line-items td {
+		display: block;
+		min-width: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.abcpdf-app .line-items td::before {
+		content: attr(data-label);
+		display: block;
+		margin-bottom: 0.35rem;
+		font-size: 11px;
+		line-height: 1.35;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--opacity-50);
+	}
+
+	.abcpdf-app .line-items td.col-desc {
+		grid-area: desc;
+	}
+
+	.abcpdf-app .line-items td.col-type {
+		grid-area: type;
+	}
+
+	.abcpdf-app .line-items td.col-qty {
+		grid-area: qty;
+		text-align: left;
+	}
+
+	.abcpdf-app .line-items td.col-price {
+		grid-area: price;
+		text-align: left;
+	}
+
+	/* Not editable, so no box: lined up with the fields beside it, flush right like the totals. */
+	.abcpdf-app .line-items td.col-amt {
+		grid-area: amt;
+		padding: 0;
+		line-height: 2.45rem;
+		text-align: right;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.abcpdf-app .line-items td input {
+		min-height: 2.45rem;
+		padding: 0.4rem 0.65rem;
+		border: 1px solid var(--control-border);
+	}
+
+	.abcpdf-app .line-items .col-qty input,
+	.abcpdf-app .line-items .col-price input {
+		text-align: left;
+	}
+
+	/* Phones: a full-screen sheet, like the library modal. */
+	.abcpdf-modal {
+		--modal-pad-x: var(--padding-x);
+		width: 100%;
+		height: 100dvh;
+		max-height: none;
+		margin: 0;
+		border: 0;
+	}
+
+	/* Fills the screen, so the pinned buttons are at the bottom even if the content is short. */
+	.abcpdf-modal-inner,
+	#abcpdf-settings:not([hidden]),
+	#abcpdf-backup:not([hidden]),
+	.settings-form {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.abcpdf-modal-inner {
+		min-height: 100%;
+	}
+
+	#abcpdf-settings,
+	#abcpdf-backup,
+	.settings-form {
+		flex: 1 0 auto;
+	}
+
+	.modal-actions {
+		margin-top: auto;
+	}
+
+	/* Same box as the pinned toolbar (16px, 24px line, 16px, 1px dashes), so nothing shifts. */
+	.abcpdf-modal-head {
+		align-items: center;
+		padding-top: 16px;
+		padding-bottom: calc(var(--gap-section) + 1px);
+	}
+
+	.abcpdf-app .abcpdf-modal-head .section-label {
+		padding-bottom: 0;
+		line-height: 24px;
+	}
+
+	/* No preview on phones: Export PDF shows the result. Screen only, so the print fallback still
+	   works. The scaled A4 sheet below is kept, so deleting this rule brings the preview back. */
+	.abcpdf-preview {
+		display: none;
+	}
+
+	/* Preview: the real A4 page (210mm wide, 16mm margins) shrunk to fit, so it matches the PDF.
+	   --sheet-scale comes from syncSheetScale() in app.js. */
+	.invoice-wrap {
+		overflow: hidden;
+	}
+
+	.invoice-sheet {
+		width: 794px;
+		padding: 60px;
+		border-width: calc(1px / var(--sheet-scale, 0.41));
+		zoom: var(--sheet-scale, 0.41);
+	}
+}
+
+/* ==========================================================================
+   8. PRINT — only the invoice, black on white
+   ========================================================================== */
+
+@page {
+	size: A4;
+	margin: 16mm;
+}
+
+@media print {
+
+	html,
+	body {
+		background: #fff !important;
+		color: #000 !important;
+	}
+
+	/* Hide everything on the way down to the invoice, so new elements never need a class */
+	body>*:not(.page-content),
+	.page-content>*:not(.abcpdf-app),
+	.abcpdf-app>*:not(.abcpdf-workspace),
+	.abcpdf-workspace>*:not(.abcpdf-preview),
+	.abcpdf-preview>*:not(.invoice-wrap),
+	.invoice-wrap>*:not(.invoice-sheet) {
+		display: none !important;
+	}
+
+	.abcpdf-app,
+	.abcpdf-workspace,
+	.abcpdf-preview,
+	.invoice-wrap {
+		display: block !important;
+		position: static !important;
+		width: 100% !important;
+		max-width: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		gap: 0 !important;
+	}
+
+	.invoice-sheet {
+		--sheet-fg: #000;
+		--sheet-bg: #fff;
+		--sheet-line: #ddd;
+		width: 100% !important;
+		padding: 0 !important;
+		border: 0 !important;
+		aspect-ratio: auto !important;
+	}
+
+	.invoice-sheet table.inv-table .right,
+	.invoice-sheet .inv-totals-num {
+		white-space: nowrap !important;
+	}
+
+	.invoice-sheet tr {
+		page-break-inside: avoid;
+	}
+}
