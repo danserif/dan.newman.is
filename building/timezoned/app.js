@@ -387,6 +387,8 @@
 	// Your own location: the browser's, unless you've chosen another with [@].
 	const HOME_KEY = "timezoned_home_v1";
 	let localZone = loadHome();
+	// Fills the gap when a visitor's own city is one of the starting ones
+	const STAND_IN = { tz: canonicalZone("Pacific/Auckland"), name: "Wellington" };
 	let added = loadAdded();
 
 	function isSamePlace(a, b) {
@@ -443,7 +445,9 @@
 	}
 
 	function startingZones() {
-		return STARTING_ZONES.map(([tz, name]) => ({ tz: canonicalZone(tz), name })).filter((z) => z.tz);
+		const zones = STARTING_ZONES.map(([tz, name]) => ({ tz: canonicalZone(tz), name })).filter((z) => z.tz);
+		const others = zones.filter((z) => !isSamePlace(z, localZone));
+		return others.length < zones.length ? [{ ...STAND_IN }, ...others] : zones;
 	}
 
 	function loadAdded() {
@@ -922,7 +926,10 @@
 		const hasClock = (zone) => {
 			const choice = clockChoices[zoneKey(zone)];
 			if (choice != null) return !!choice;
-			return !!zone.isLocal || !starting.includes(zone.name) || main.includes(zone.name);
+			// Wellington standing in for a city gets a clock only if that city would have
+			const isStandIn = isSamePlace(zone, STAND_IN) && !isSamePlace(browserZone, STAND_IN);
+			const name = isStandIn ? localZone.name : zone.name;
+			return !!zone.isLocal || !starting.includes(name) || main.includes(name);
 		};
 		const shown = allZones().filter(hasClock);
 		rows.forEach((r) => {
