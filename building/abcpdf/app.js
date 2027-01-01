@@ -656,11 +656,17 @@
 		menu.style.zIndex = "1000";
 		menu.style.width = `${width}px`;
 		menu.style.left = `${Math.max(0, Math.min(rect.left, document.documentElement.clientWidth - width))}px`;
-		const height = menu.offsetHeight;
 		const below = window.innerHeight - rect.bottom;
-		const above = height > below && rect.top > below;
-		// 1px overlap, so the menu and field share one border.
-		menu.style.top = `${above ? rect.top - height + 1 : rect.bottom - 1}px`;
+		const above = menu.offsetHeight > below && rect.top > below;
+		if (width > rect.width) {
+			// Wider than the field: keep all four sides and overlap the shared line, snapped to whole device pixels.
+			const snap = (y) => Math.round(y * devicePixelRatio) / devicePixelRatio;
+			menu.style.top = `${above ? snap(rect.top) - menu.offsetHeight + 1 : snap(rect.bottom) - 1}px`;
+		} else {
+			// Same width: the field's own border is the shared line, so drop the menu's.
+			menu.style[above ? "borderBottom" : "borderTop"] = "0";
+			menu.style.top = `${above ? rect.top - menu.offsetHeight : rect.bottom}px`;
+		}
 	}
 
 	function hideMenu(wrap, menu, trigger) {
@@ -958,7 +964,7 @@
 		prev.type = "button";
 		prev.className = "field-date-nav";
 		prev.setAttribute("aria-label", "Previous month");
-		prev.textContent = "‹";
+		prev.innerHTML = '<span class="opacity-25">[</span>&lt;<span class="opacity-25">]</span>';
 		prev.addEventListener("click", (e) => {
 			e.stopPropagation();
 			wrap._viewDate = new Date(year, month - 1, 1);
@@ -974,7 +980,7 @@
 		next.type = "button";
 		next.className = "field-date-nav";
 		next.setAttribute("aria-label", "Next month");
-		next.textContent = "›";
+		next.innerHTML = '<span class="opacity-25">[</span>&gt;<span class="opacity-25">]</span>';
 		next.addEventListener("click", (e) => {
 			e.stopPropagation();
 			wrap._viewDate = new Date(year, month + 1, 1);
@@ -1378,6 +1384,13 @@
 		syncAllFieldDates();
 	}
 
+	/** Keep 1Password, LastPass and Bitwarden off fields that aren't the sender's own details. index.html does the same. */
+	function ignoreAutofill(input) {
+		input.setAttribute("data-1p-ignore", "");
+		input.setAttribute("data-lpignore", "true");
+		input.setAttribute("data-bwignore", "");
+	}
+
 	function renderLineEditors() {
 		const inv = getInvoice();
 		const body = els.lineBody();
@@ -1391,6 +1404,7 @@
 			tdType.className = "col-type";
 			tdType.dataset.label = "Type";
 			const inType = document.createElement("input");
+			ignoreAutofill(inType);
 			inType.type = "text";
 			inType.setAttribute("data-field", "type");
 			inType.setAttribute("aria-label", `Row ${index + 1} type`);
@@ -1401,6 +1415,7 @@
 			tdDesc.className = "col-desc";
 			tdDesc.dataset.label = "Description";
 			const inDesc = document.createElement("input");
+			ignoreAutofill(inDesc);
 			inDesc.type = "text";
 			inDesc.setAttribute("data-field", "description");
 			inDesc.setAttribute("aria-label", `Row ${index + 1} description`);
@@ -1411,6 +1426,7 @@
 			tdQty.className = "col-qty";
 			tdQty.dataset.label = "Qty";
 			const inQty = document.createElement("input");
+			ignoreAutofill(inQty);
 			inQty.setAttribute("aria-label", `Row ${index + 1} quantity`);
 			inQty.inputMode = "decimal";
 			inQty.type = "number";
@@ -1424,6 +1440,7 @@
 			tdPrice.className = "col-price";
 			tdPrice.dataset.label = "Unit";
 			const inPrice = document.createElement("input");
+			ignoreAutofill(inPrice);
 			inPrice.setAttribute("aria-label", `Row ${index + 1} unit price`);
 			inPrice.inputMode = "decimal";
 			inPrice.type = "number";
@@ -2170,8 +2187,13 @@
 			btn.addEventListener("click", () => closeModal(dialog));
 		});
 		// Click on the backdrop (the dialog element itself, outside the inner panel) closes it.
+		// The press has to start there too, or selecting text and letting go outside would close it.
+		let pressedBackdrop = false;
+		dialog.addEventListener("pointerdown", (e) => {
+			pressedBackdrop = e.target === dialog;
+		});
 		dialog.addEventListener("click", (e) => {
-			if (e.target === dialog) closeModal(dialog);
+			if (pressedBackdrop && e.target === dialog) closeModal(dialog);
 		});
 		dialog.addEventListener("close", () => {
 			document.documentElement.classList.remove("abcpdf-modal-open");
@@ -2254,13 +2276,13 @@
 	 * CSS can't divide one length by another, so work out the scale here.
 	 */
 	function syncSheetScale() {
-		const wrap = document.getElementById("invoice-wrap");
-		if (!wrap) return;
+		const frame = document.getElementById("sheet-frame");
+		if (!frame) return;
 		const A4_WIDTH = 794; // 210mm in px
 		const update = () => {
-			if (wrap.clientWidth) wrap.style.setProperty("--sheet-scale", (wrap.clientWidth / A4_WIDTH).toFixed(4));
+			if (frame.clientWidth) frame.style.setProperty("--sheet-scale", (frame.clientWidth / A4_WIDTH).toFixed(4));
 		};
-		if (typeof ResizeObserver !== "undefined") new ResizeObserver(update).observe(wrap);
+		if (typeof ResizeObserver !== "undefined") new ResizeObserver(update).observe(frame);
 		else window.addEventListener("resize", update);
 		update();
 	}

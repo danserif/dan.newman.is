@@ -299,6 +299,7 @@
 
 	.abcpdf-app .abcpdf-edit .notes-field textarea {
 		flex: 1 1 auto;
+		max-height: 28rem; /* beside a tall preview, stop here */
 		margin-bottom: 0;
 	}
 }
@@ -514,7 +515,7 @@
 	min-height: 2.45rem;
 	box-sizing: border-box;
 	margin: 0;
-	padding: 0.4rem 2rem 0.4rem 0.65rem;
+	padding: 0.4rem calc(1.8em + 1.8rem) 0.4rem 0.65rem;
 	background: transparent;
 	border: 1px solid var(--control-border);
 	border-radius: 0;
@@ -529,22 +530,45 @@
 	transition: opacity 0.2s ease;
 }
 
+/* [v]: brackets in ::before, the v in ::after so it can flip on its own.
+   Berkeley Mono characters are 0.6em wide. */
+.abcpdf-app .field-select-trigger::before,
 .abcpdf-app .field-select-trigger::after {
-	content: "\203A";
 	position: absolute;
-	right: 0.75rem;
-	top: 50%;
-	font-size: 1.25em;
 	line-height: 1;
-	opacity: 0.45;
-	transform: translateY(-50%) rotate(90deg);
-	transition: transform 0.15s ease;
 	pointer-events: none;
+}
+
+.abcpdf-app .field-select-trigger::before {
+	content: "[ ]";
+	content: "[ ]" / ""; /* silent for screen readers */
+	top: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	padding: 0 0.65rem;
+	border-left: 1px solid var(--control-border);
+	white-space: pre;
+	color: var(--opacity-25);
+}
+
+.abcpdf-app .field-select-trigger::after {
+	content: "v";
+	content: "v" / "";
+	top: 50%;
+	right: calc(0.65rem + 0.6em);
+	width: 0.6em;
+	text-align: center;
+	opacity: 0.75;
+	transform: translateY(-50%);
+	transform-origin: 50% 59%; /* middle of the letter, so it flips in place */
+	transition: transform 0.15s ease;
 }
 
 .abcpdf-app .field-select.is-open .field-select-trigger::after,
 .abcpdf-app .field-date.is-open .field-date-trigger::after {
-	transform: translateY(-50%) rotate(-90deg);
+	transform: translateY(-50%) rotate(180deg);
 }
 
 .abcpdf-app .field-select-trigger:hover {
@@ -607,7 +631,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.5rem;
-	margin-bottom: 0.5rem;
+	margin: 0 -0.75rem 0.5rem;
 }
 
 .field-date-caption {
@@ -618,9 +642,12 @@
 	color: var(--opacity-75);
 }
 
+/* [<] and [>]: same side padding as the field's [v], so the brackets line up under it */
 .field-date-nav {
 	flex: 0 0 auto;
-	padding: 0.25rem 0.55rem;
+	padding: 0.25rem 0.65rem;
+	border: 0;
+	font-size: inherit;
 	line-height: 1;
 }
 
@@ -632,6 +659,8 @@
 
 .field-date-weekdays {
 	margin-bottom: 0.25rem;
+	padding-top: 0.5rem;
+	border-top: 1px dashed var(--color-border);
 	font-size: 10px;
 	text-align: center;
 	text-transform: uppercase;
@@ -903,6 +932,10 @@
 		width: 26%;
 	}
 
+	.abcpdf-app table.data .col-status .field-select {
+		width: 9rem;
+	}
+
 	.abcpdf-app table.data .col-actions {
 		width: 1%;
 		padding-right: 0;
@@ -957,6 +990,10 @@
 
 .abcpdf-lower .section-label {
 	margin-top: 0;
+}
+
+.abcpdf-credits p {
+	max-width: 92ch;
 }
 
 /* Info / Settings / Data modal — native <dialog>, opened with showModal() in app.js */
@@ -1133,7 +1170,6 @@
 	counter-reset: abcpdf-step;
 	font-size: 12px;
 	line-height: 20px;
-	color: var(--opacity-75);
 }
 
 .abcpdf-steps li {
@@ -1304,11 +1340,17 @@
 	overflow-wrap: break-word;
 }
 
+/* The page outline sits outside the sheet, so scaling the page never changes its thickness. */
+@media screen {
+	.sheet-frame {
+		border: 1px solid var(--control-border);
+	}
+}
+
 @media screen {
 	.invoice-sheet {
 		width: 100%;
 		padding: 2.25rem;
-		border: 1px solid var(--sheet-line);
 		/* ISO A4 portrait; grows if content is taller. */
 		aspect-ratio: 210 / 297;
 		/* Pushes the footer to the bottom of the page */
@@ -1318,6 +1360,38 @@
 
 	.invoice-sheet .inv-body {
 		flex: 1 0 auto;
+	}
+}
+
+/* Large desktop: the real A4 page (210mm wide, 16mm margins), scaled as one piece so the type grows with it
+   and it matches the PDF. Sized so the whole page fits under the pinned toolbar, but never below actual size.
+   --sheet-scale comes from syncSheetScale() in app.js. */
+@media only screen and (min-width: 1800px) {
+	.abcpdf-workspace {
+		--sheet-room: calc(100vh - var(--abcpdf-sticky-top) - var(--abcpdf-toolbar-h, 0px) - 7rem);
+		grid-template-columns: minmax(0, 1fr) clamp(794px, calc(var(--sheet-room) * 210 / 297), 1120px);
+	}
+
+	.invoice-sheet {
+		width: 794px;
+		padding: 60px;
+		zoom: var(--sheet-scale, 1);
+	}
+
+	/* Totals stay on the right rather than stretching with the form. */
+	.totals-edit {
+		justify-self: end;
+		width: 100%;
+		max-width: 34rem;
+	}
+}
+
+/* Wide enough to sit under the Items table: starts at the Qty column (8% + 14% + 15%). */
+@media only screen and (min-width: 2300px) {
+	.totals-edit {
+		grid-column: 1 / -1;
+		width: 37%;
+		max-width: none;
 	}
 }
 
@@ -1815,7 +1889,7 @@
 	}
 
 	.field-date-nav {
-		padding: 0.6rem 0.9rem;
+		padding: 0.6rem 0.65rem;
 	}
 
 	.field-select-option {
@@ -1996,14 +2070,13 @@
 
 	/* Preview: the real A4 page (210mm wide, 16mm margins) shrunk to fit, so it matches the PDF.
 	   --sheet-scale comes from syncSheetScale() in app.js. */
-	.invoice-wrap {
+	.sheet-frame {
 		overflow: hidden;
 	}
 
 	.invoice-sheet {
 		width: 794px;
 		padding: 60px;
-		border-width: calc(1px / var(--sheet-scale, 0.41));
 		zoom: var(--sheet-scale, 0.41);
 	}
 }
@@ -2031,14 +2104,15 @@
 	.abcpdf-app>*:not(.abcpdf-workspace),
 	.abcpdf-workspace>*:not(.abcpdf-preview),
 	.abcpdf-preview>*:not(.invoice-wrap),
-	.invoice-wrap>*:not(.invoice-sheet) {
+	.invoice-wrap>*:not(.sheet-frame) {
 		display: none !important;
 	}
 
 	.abcpdf-app,
 	.abcpdf-workspace,
 	.abcpdf-preview,
-	.invoice-wrap {
+	.invoice-wrap,
+	.sheet-frame {
 		display: block !important;
 		position: static !important;
 		width: 100% !important;

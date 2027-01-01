@@ -134,11 +134,11 @@
 							</div>
 							<div>
 								<label for="to-company">To: Company</label>
-								<input type="text" id="to-company" data-path="to.company" autocomplete="off" />
+								<input type="text" id="to-company" data-path="to.company" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore />
 								<label for="to-name">Name</label>
-								<input type="text" id="to-name" data-path="to.name" autocomplete="off" />
+								<input type="text" id="to-name" data-path="to.name" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore />
 								<label for="to-address">Address</label>
-								<textarea id="to-address" data-path="to.address" rows="3"></textarea>
+								<textarea id="to-address" data-path="to.address" rows="3" data-1p-ignore data-lpignore="true" data-bwignore></textarea>
 							</div>
 						</div>
 
@@ -147,17 +147,17 @@
 						<div class="grid-2 grid-pair">
 							<div>
 								<label for="invoice-id">Invoice ID</label>
-								<input type="text" id="invoice-id" data-path="invoiceId" />
+								<input type="text" id="invoice-id" data-path="invoiceId" data-1p-ignore data-lpignore="true" data-bwignore />
 							</div>
 							<div>
 								<label for="issue-date">Issue Date</label>
-								<input type="text" id="issue-date" data-path="issueDate" autocomplete="off" spellcheck="false" />
+								<input type="text" id="issue-date" data-path="issueDate" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore />
 							</div>
 						</div>
 						<div class="grid-2 grid-pair">
 							<div>
 								<label for="due-date">Due</label>
-								<input type="text" id="due-date" data-path="dueDate" />
+								<input type="text" id="due-date" data-path="dueDate" data-1p-ignore data-lpignore="true" data-bwignore />
 							</div>
 							<div>
 								<label for="invoice-currency">Currency</label>
@@ -173,7 +173,7 @@
 						</div>
 						<div>
 							<label for="subject">Subject</label>
-							<input type="text" id="subject" data-path="subject" />
+							<input type="text" id="subject" data-path="subject" data-1p-ignore data-lpignore="true" data-bwignore />
 						</div>
 
 						<h3 class="section-label"><span class="abcpdf-glyph">&equiv;</span> Items</h3>
@@ -203,11 +203,11 @@
 									<div class="totals-row totals-row--tax" role="group" aria-label="Tax rate and discount">
 										<div class="field">
 											<label for="tax-rate">Tax Rate <span class="label-hint">(%)</span></label>
-											<input type="number" id="tax-rate" data-path="taxRate" min="0" step="0.01" value="0" inputmode="decimal" />
+											<input type="number" id="tax-rate" data-path="taxRate" min="0" step="0.01" value="0" inputmode="decimal" data-1p-ignore data-lpignore="true" data-bwignore />
 										</div>
 										<div class="field">
 											<label for="discount">Discount <span class="label-hint" id="discount-currency">($)</span></label>
-											<input type="number" id="discount" data-path="discount" min="0" step="0.01" placeholder="optional" inputmode="decimal" title="Amount subtracted from subtotal plus tax" />
+											<input type="number" id="discount" data-path="discount" min="0" step="0.01" placeholder="optional" inputmode="decimal" title="Amount subtracted from subtotal plus tax" data-1p-ignore data-lpignore="true" data-bwignore />
 										</div>
 									</div>
 									<p class="tax-hint muted">Tax = tax rate × subtotal. Discount is subtracted from the total after tax.</p>
@@ -237,7 +237,7 @@
 
 						<div class="notes-field">
 							<label for="notes">Text <span class="label-hint">(Markdown Supported)</span></label>
-							<textarea id="notes" data-path="notes" rows="14"></textarea>
+							<textarea id="notes" data-path="notes" rows="14" data-1p-ignore data-lpignore="true" data-bwignore></textarea>
 						</div>
 					</section>
 				</div>
@@ -247,7 +247,9 @@
 					<div class="invoice-wrap" id="invoice-wrap">
 						<h3 id="preview-title" class="section-label"><span class="abcpdf-glyph">~</span> Preview</h3>
 						<p class="field-label" aria-hidden="true">PDF <span class="label-hint">(A4)</span></p>
-						<section id="invoice" class="invoice-sheet" aria-label="Invoice"></section>
+						<div class="sheet-frame" id="sheet-frame">
+							<section id="invoice" class="invoice-sheet" aria-label="Invoice"></section>
+						</div>
 					</div>
 				</aside>
 			</div>
@@ -369,7 +371,7 @@
 								</div>
 								<div>
 									<label for="set-due">Default due text</label>
-									<input type="text" id="set-due" placeholder="Upon receipt" />
+									<input type="text" id="set-due" placeholder="Upon receipt" data-1p-ignore data-lpignore="true" data-bwignore />
 								</div>
 							</div>
 							<div class="grid-2 grid-pair">
@@ -390,16 +392,16 @@
 							</div>
 
 							<label for="set-default-notes">Default notes <span class="label-hint">(Markdown supported)</span></label>
-							<textarea id="set-default-notes" rows="5" placeholder="Payment instructions, bank details, etc."></textarea>
+							<textarea id="set-default-notes" rows="5" placeholder="Payment instructions, bank details, etc." data-1p-ignore data-lpignore="true" data-bwignore></textarea>
 
 							<div class="grid-2 grid-pair grid-footer">
 								<div>
 									<label for="set-initials">Initials</label>
-									<input type="text" id="set-initials" maxlength="8" placeholder="A.B.C." autocomplete="off" />
+									<input type="text" id="set-initials" maxlength="8" placeholder="A.B.C." autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore />
 								</div>
 								<div>
 									<label for="set-footer">Footer</label>
-									<textarea id="set-footer" rows="1" placeholder="Email, phone, website, etc."></textarea>
+									<textarea id="set-footer" rows="1" placeholder="Email, phone, website, etc." data-1p-ignore data-lpignore="true" data-bwignore></textarea>
 								</div>
 							</div>
 
