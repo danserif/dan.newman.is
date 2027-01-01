@@ -115,10 +115,11 @@
     setMode(mode) {
       if (mode === this.options.mode) return;
       this.options.mode = mode;
-      // Scramble on every switch, even when both modes map to the same glyphs.
-      this._scrambleChance = 0.6;
-      this._remap();
-      this._scrambleChance = 0;
+      // Replay the page-load reveal so every switch animates the same way.
+      this._introDone = false;
+      this._pendingRampTransition = null;
+      this._lastW = 0; // force a rebuild at the same size
+      this._buildGrid();
       this._dirty = true;
       this._wake();
     }
@@ -519,7 +520,7 @@
         const prev = this.display[i];
         // Keep the current ramp on screen; settle ticks scramble, then land on `next`.
         if (next === prev) {
-          if (next && next !== ' ' && Math.random() < (this._scrambleChance || 0.18)) {
+          if (next && next !== ' ' && Math.random() < 0.18) {
             this.settle[i] = 10 + ((Math.random() * 14) | 0);
           }
           continue;
