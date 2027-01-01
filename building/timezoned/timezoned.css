@@ -158,6 +158,11 @@
 	line-height: 1.5;
 }
 
+/* Only for the smallest phones, below */
+.toolbar-time-short {
+	display: none;
+}
+
 /* As faint as the bar's other brackets */
 .timezoned-toolbar .timezoned-bracket {
 	opacity: 0.25;
@@ -961,6 +966,11 @@
 		white-space: normal;
 	}
 
+	/* Room for the app name and both buttons on one line */
+	.timezoned-toolbar {
+		gap: 0.75rem;
+	}
+
 	/* A shorter Add */
 	.toolbar-add-word {
 		display: none;
@@ -1013,5 +1023,16 @@
 	.timezoned-zone-title,
 	.timezoned-zone-detail {
 		position: relative;
+	}
+}
+
+/* No room for "Current time" in the toolbar */
+@media only screen and (max-width: 359px) {
+	.toolbar-time-long {
+		display: none;
+	}
+
+	.toolbar-time-short {
+		display: inline;
 	}
 }

@@ -1256,7 +1256,7 @@
 				e.preventDefault();
 				if (e.shiftKey) stepDay(direction);
 				else stepHour(direction);
-			} else if ((e.key === "n" || e.key === "N") && !e.repeat) {
+			} else if ((e.key === "t" || e.key === "T") && !e.repeat) {
 				goToNow();
 			} else if ((e.key === "g" || e.key === "G") && !e.repeat) {
 				nextGlyphSet();
