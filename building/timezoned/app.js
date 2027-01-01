@@ -85,12 +85,18 @@
 		};
 	}
 
-	/** True once the sun has set: 0.83° below the horizon, the usual sunset allowance. */
-	function isNight(lat, lon, sun) {
-		const height =
-			Math.sin(lat * RAD) * Math.sin(sun.lat * RAD) +
-			Math.cos(lat * RAD) * Math.cos(sun.lat * RAD) * Math.cos((lon - sun.lon) * RAD);
-		return height < Math.sin(-0.83 * RAD);
+	const SUNSET = Math.sin(-0.83 * RAD); // 0.83° below the horizon, the usual sunset allowance
+
+	/** How high the sun is above sunset (below 0 is night), and how fast that changes per degree east and north. */
+	function sunAt(lat, lon, sun) {
+		const [sinLat, cosLat] = [Math.sin(lat * RAD), Math.cos(lat * RAD)];
+		const [sinSun, cosSun] = [Math.sin(sun.lat * RAD), Math.cos(sun.lat * RAD)];
+		const around = (lon - sun.lon) * RAD;
+		return {
+			height: sinLat * sinSun + cosLat * cosSun * Math.cos(around) - SUNSET,
+			east: -cosLat * cosSun * Math.sin(around) * RAD,
+			north: (cosLat * sinSun - sinLat * cosSun * Math.cos(around)) * RAD,
+		};
 	}
 
 	const landGrids = {};
@@ -135,6 +141,8 @@
 		const half = (i) => grid[Math.min(grid.length - 1, Math.floor(down((i + 0.5) / 2) * grid.length))];
 		const across = Array.from({ length: cols }, (_, col) => west + (((col + 0.5) * cell) / width) * 360); // longitudes
 		const source = across.map((lon) => Math.floor(mapAcross(lon, -180) * grid[0].length));
+		const eastward = 360 / width; // degrees per pixel
+		const northward = (MAP_TOP - MAP_BOTTOM) / height;
 		const nodes = [];
 		for (let row = 0; row < rowCount; row++) {
 			const upper = half(row * 2);
@@ -143,7 +151,10 @@
 			let type = "";
 			let text = "";
 			for (let col = 0; col < cols; col++) {
-				const night = isNight(lat, across[col], sun);
+				const at = sunAt(lat, across[col], sun);
+				const night = at.height < 0;
+				// A gap one line wide, whichever way the edge runs, keeps day and night apart
+				const isEdge = Math.abs(at.height) < (Math.hypot(at.east * eastward, at.north * northward) * line) / 2;
 				const from = source[col];
 				const land = upper[from] ? (lower[from] ? 0 : 1) : lower[from] ? 2 : 3; // whole, top, bottom, sea
 				const next = land === 3 ? "is-sea" : night ? "is-night" : "is-land";
@@ -152,7 +163,7 @@
 					type = next;
 					text = "";
 				}
-				text += (night ? glyphSet.night : glyphSet.day)[land];
+				text += isEdge ? " " : (night ? glyphSet.night : glyphSet.day)[land];
 			}
 			nodes.push(span(type, text), "\n");
 		}
