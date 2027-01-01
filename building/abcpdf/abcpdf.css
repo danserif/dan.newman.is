@@ -1363,7 +1363,7 @@
 	}
 }
 
-/* Large desktop: the real A4 page (210mm wide, 16mm margins), scaled as one piece so the type grows with it
+/* Large desktop: the real A4 page (210mm wide, with slightly tighter margins than the PDF), scaled as one piece so the type grows with it
    and it matches the PDF. Sized so the whole page fits under the pinned toolbar, but never below actual size.
    --sheet-scale comes from syncSheetScale() in app.js. */
 @media only screen and (min-width: 1800px) {
@@ -1374,7 +1374,7 @@
 
 	.invoice-sheet {
 		width: 794px;
-		padding: 60px;
+		padding: 40px;
 		zoom: var(--sheet-scale, 1);
 	}
 
