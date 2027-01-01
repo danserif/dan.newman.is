@@ -879,7 +879,7 @@
 		return [
 			"<!DOCTYPE html>",
 			"<!--",
-			"  D@N5C1I (APP) — Animated ASCII Art Generator by Dan Newman",
+			"  D@N5C1I — Animated ASCII Art Generator by Dan Newman",
 			"  https://dan.newman.is/building/danscii/",
 			"",
 			"  Setup:",
@@ -892,7 +892,7 @@
 			'<html lang="en">',
 			"<head>",
 			'<meta charset="utf-8" />',
-			"<title>D@N5C1I (APP)</title>",
+			"<title>D@N5C1I</title>",
 			'<meta name="viewport" content="width=device-width, initial-scale=1" />',
 			'<meta name="author" content="Dan Newman" />',
 			"<style>",
@@ -951,7 +951,7 @@
 			'<div class="wrap">',
 			"  <!-- LOCAL ONLY: shown when opened from disk; safe to delete when hosting -->",
 			'  <div class="local-only" id="local-only">',
-			'    <h1>D@N5C1I <span class="tint">(APP)</span></h1>',
+			'    <h1>D@N5C1I</h1>',
 			'    <hr class="divider" />',
 			'    <div class="tag">Delete this section when adding to your site:</div>',
 			"    <p>Browsers block the image loading from this file when opening from your computer. Choose <code>" +
