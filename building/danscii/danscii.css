@@ -501,8 +501,12 @@
 .danscii-select-caret {
 	flex-shrink: 0;
 	opacity: 0.45;
-	font-size: 1.25em;
 	line-height: 1;
+	transition: transform 0.15s ease;
+}
+
+.danscii-select.is-open .danscii-select-caret {
+	transform: rotate(180deg);
 }
 
 .danscii-select-list {

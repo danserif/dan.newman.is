@@ -515,7 +515,7 @@
 	min-height: 2.45rem;
 	box-sizing: border-box;
 	margin: 0;
-	padding: 0.4rem calc(1.8em + 1.8rem) 0.4rem 0.65rem;
+	padding: 0.4rem calc(0.6em + 2.4rem) 0.4rem 0.65rem;
 	background: transparent;
 	border: 1px solid var(--control-border);
 	border-radius: 0;
@@ -530,8 +530,7 @@
 	transition: opacity 0.2s ease;
 }
 
-/* [v]: brackets in ::before, the v in ::after so it can flip on its own.
-   Berkeley Mono characters are 0.6em wide. */
+/* Down triangle behind a divider: the divider is ::before, the triangle ::after */
 .abcpdf-app .field-select-trigger::before,
 .abcpdf-app .field-select-trigger::after {
 	position: absolute;
@@ -540,29 +539,24 @@
 }
 
 .abcpdf-app .field-select-trigger::before {
-	content: "[ ]";
-	content: "[ ]" / ""; /* silent for screen readers */
+	content: "";
 	top: 0;
 	right: 0;
 	bottom: 0;
-	display: flex;
-	align-items: center;
-	padding: 0 0.65rem;
+	width: calc(0.6em + 1.8rem);
+	box-sizing: border-box;
 	border-left: 1px solid var(--control-border);
-	white-space: pre;
-	color: var(--opacity-25);
 }
 
 .abcpdf-app .field-select-trigger::after {
-	content: "v";
-	content: "v" / "";
+	content: "\25BC";
+	content: "\25BC" / ""; /* silent for screen readers */
 	top: 50%;
-	right: calc(0.65rem + 0.6em);
+	right: 0.9rem;
 	width: 0.6em;
 	text-align: center;
-	opacity: 0.75;
+	opacity: 0.45;
 	transform: translateY(-50%);
-	transform-origin: 50% 59%; /* middle of the letter, so it flips in place */
 	transition: transform 0.15s ease;
 }
 
@@ -642,10 +636,10 @@
 	color: var(--opacity-75);
 }
 
-/* [<] and [>]: same side padding as the field's [v], so the brackets line up under it */
+/* [<] and [>]: [>] sits centred under the field's triangle */
 .field-date-nav {
 	flex: 0 0 auto;
-	padding: 0.25rem 0.65rem;
+	padding: 0.25rem calc(0.9rem - 0.6em);
 	border: 0;
 	font-size: inherit;
 	line-height: 1;
