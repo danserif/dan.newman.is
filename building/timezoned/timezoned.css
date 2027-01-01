@@ -773,6 +773,11 @@
 	white-space: nowrap;
 }
 
+/* Only shown on phones */
+.timezoned-small-note {
+	display: none;
+}
+
 /* No keyboard, no key hints */
 @media (hover: none) {
 	.timezoned-key .timezoned-key-hint {
@@ -950,6 +955,11 @@
 }
 
 @media only screen and (max-width: 640px) {
+	.timezoned-intro .timezoned-small-note {
+		display: block;
+		margin-top: 0; /* reads on from the steps above */
+	}
+
 	.timezoned-intro p {
 		font-size: 14px;
 		line-height: 20px;
