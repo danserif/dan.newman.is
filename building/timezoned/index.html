@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+
+	<title>T1M3ZØN3D (APP)</title>
+
+	<meta name="description" content="A minimal ASCII world map for working across timezones." />
+	<meta name="author" content="Dan Newman" />
+	<meta name="copyright" content="Copyright Dan Newman, 2027" />
+
+	<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "WebApplication",
+				"name": "T1M3ZØN3D",
+				"url": "https://dan.newman.is/building/timezoned/",
+				"description": "A minimal ASCII world map for working across timezones.",
+				"image": "https://dan.newman.is/filing/v5/images/opengraph-image-timezoned.png",
+				"applicationCategory": "UtilitiesApplication",
+				"operatingSystem": "Any",
+				"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+				"isPartOf": { "@id": "https://dan.newman.is/#website" },
+				"author": { "@type": "Person", "@id": "https://dan.newman.is/#person", "name": "Dan Newman" }
+			}
+		</script>
+
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+	<link rel="canonical" href="https://dan.newman.is/building/timezoned/" />
+
+	<script>
+		(function () {
+			try {
+				var savedMode = localStorage.getItem("colorMode");
+				if (savedMode === "light") document.documentElement.classList.add("light-mode");
+			} catch (e) { }
+		})();
+	</script>
+
+	<link rel="stylesheet" href="/filing/v5/css/styles.css" />
+	<link rel="stylesheet" href="/building/timezoned/timezoned.css" />
+	<link rel="preload" href="/filing/v5/fonts/berkeley-mono-regular.woff2" as="font" type="font/woff2" crossorigin />
+	<link rel="preload" href="/filing/v5/fonts/die-grotesk-a-regular.woff2" as="font" type="font/woff2" crossorigin />
+
+	<link rel="icon" type="image/svg+xml" href="/filing/v5/icons/icon.svg">
+	<link rel="icon" type="image/png" href="/filing/v5/icons/icon.png" sizes="1024x1024" />
+	<link rel="icon" type="image/png" href="/filing/v5/icons/favicon-16x16.png" sizes="16x16" />
+	<link rel="icon" type="image/png" href="/filing/v5/icons/favicon-32x32.png" sizes="32x32" />
+	<link rel="apple-touch-icon" href="/filing/v5/icons/apple-touch-icon.png" sizes="180x180" />
+	<link rel="mask-icon" href="/filing/v5/icons/safari-pinned-tab.svg" color="#000000" />
+
+	<meta name="theme-color" content="#000000" />
+
+	<meta property="og:title" content="T1M3ZØN3D (APP)" />
+	<meta property="og:description" content="A minimal ASCII world map for working across timezones." />
+	<meta property="og:url" content="https://dan.newman.is/building/timezoned/" />
+	<meta property="og:image" content="https://dan.newman.is/filing/v5/images/opengraph-image-timezoned.png" />
+	<meta property="og:site_name" content="dan.newman.is" />
+
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="T1M3ZØN3D (APP)" />
+	<meta name="twitter:description" content="A minimal ASCII world map for working across timezones." />
+	<meta name="twitter:image" content="https://dan.newman.is/filing/v5/images/opengraph-image-timezoned.png" />
+	<meta name="twitter:site" content="@danserif" />
+
+	<script src="https://cdn.usefathom.com/script.js" data-site="NJPLLGHN" defer></script>
+</head>
+
+<!-- \m/ Thanks for looking at the code. Press M: to switch modes, C: to check the time, and D: to see the letter D. \m/ -->
+
+<body class="page timezoned-page" id="top">
+
+	<!-- HEADER -->
+	<header class="info">
+		<div class="row">
+			<span class="label"><span class="opacity-25">&gt; https://</span></span>
+			<span class="site-path"><a href="/">dan.newman.is</a> <span class="opacity-50"><span class="opacity-15">/</span> <span class="site-path-mid">building</span> <span class="opacity-15">/</span> timezoned <span class="opacity-15">/</span></span></span>
+			<nav class="header-links desktop-only">
+				<ul>
+					<li><span class="opacity-25">Mode:</span> <a href="#" class="mode-dark">Dark</a> <span class="opacity-25">/</span> <a href="#" class="mode-light">Light</a></li>
+					<li><span class="opacity-25">Contact:</span> <a href="mailto:dan@newman.is">Email</a></li>
+					<li><span class="opacity-25">Follow:</span> <a href="https://linkedin.com/in/danserif" target="_blank">LinkedIn</a> <span class="opacity-25">/</span> <a href="https://twitter.com/danserif" target="_blank">Twitter</a></li>
+					<li class="header-time"><span class="opacity-25">&#9719;</span> <a href="#" id="nz-time-link"><span id="nz-time"></span></a> <span class="opacity-25" id="nz-tz"></span></li>
+					<li class="header-letter-d"><button type="button" class="letter-d-overlay-trigger"> <span class="opacity-25">U+0044</span></button></li>
+				</ul>
+			</nav>
+		</div>
+	</header>
+
+	<div class="page-content">
+
+		<section class="timezoned-app" id="timezoned">
+
+			<!-- INTRO -->
+			<div class="timezoned-intro">
+				<h1><span class="opacity-15">$</span> <span id="timezoned-title" class="timezoned-title-glitch" aria-label="T1M3ZØN3D">T1M3ZØN3D</span> <span class="opacity-25">(APP)</span></h1>
+				<p class="font-grotesk-a">A minimal ASCII world map for working across timezones.</p>
+				<p class="font-berkeley opacity-50"><span class="no-wrap">1<span class="opacity-25">)</span> Add cities.</span> <span class="no-wrap">2<span class="opacity-25">)</span> Drag slider.</span> <span class="no-wrap">3<span class="opacity-25">)</span> Compare times.</span></p>
+			</div>
+
+			<!-- TOOLBAR: pins to the top once the intro scrolls away -->
+			<div class="timezoned-toolbar" id="timezoned-toolbar">
+				<p class="section-label toolbar-label" aria-hidden="true"><span class="timezoned-glyph">/</span> Clocks</p>
+				<p class="toolbar-title"><a href="#top" aria-label="T1M3ZØN3D, back to top"><span class="opacity-25">$</span> T1M3ZØN3D</a></p>
+				<p class="toolbar-time" id="toolbar-time"></p>
+				<button type="button" id="btn-now" aria-disabled="true"><span class="timezoned-bracket">[</span>*<span class="timezoned-bracket">]</span> Now</button>
+				<div class="toolbar-add">
+					<button type="button" id="btn-toolbar-add" class="timezoned-dropdown-button" aria-expanded="false"><span class="timezoned-bracket">[</span>+<span class="timezoned-bracket">]</span> Add timezone</button>
+					<div id="toolbar-add-panel" class="timezoned-search timezoned-dropdown" hidden>
+						<input type="text" id="toolbar-search" placeholder="&nbsp;City" role="combobox" aria-label="Add timezone" aria-autocomplete="list" aria-expanded="false" aria-controls="toolbar-results" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore />
+						<ul id="toolbar-results" class="timezoned-results" role="listbox" aria-label="Timezones" hidden></ul>
+					</div>
+				</div>
+			</div>
+
+			<div class="timezoned-workspace">
+
+				<!-- CLOCKS: built in app.js -->
+				<section class="timezoned-clocks" aria-label="Clocks">
+					<ul id="timezoned-clocks" class="timezoned-clock-row"></ul>
+				</section>
+
+				<!-- MAP: land and markers drawn in app.js, from map-data.js -->
+				<section class="timezoned-map" aria-labelledby="map-title">
+					<h3 class="section-label"><span id="map-title"><span class="timezoned-glyph">*</span> Map</span></h3>
+					<div class="timezoned-map-frame">
+						<pre id="timezoned-map" class="timezoned-map-grid" role="img" aria-label="World map"></pre>
+						<div id="timezoned-markers" class="timezoned-markers" aria-hidden="true"></div>
+					</div>
+				</section>
+
+				<!-- TIMES: rows built in app.js -->
+				<section class="timezoned-times" aria-labelledby="times-title">
+					<h3 class="section-label"><span id="times-title"><span class="timezoned-glyph">#</span> Times</span></h3>
+					<div class="timezoned-timeline" id="timezoned-timeline">
+						<ul id="timezoned-zones" class="timezoned-zones"></ul>
+						<div class="timezoned-line" id="timezoned-line" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0"></div>
+					</div>
+					<!-- Opens from [@] on your own row, which app.js moves it into -->
+					<div id="timezoned-home" class="timezoned-dropdown timezoned-home" hidden>
+						<div class="timezoned-search">
+							<input type="text" id="timezoned-home-search" placeholder="&nbsp;Change location" role="combobox" aria-label="Change location" aria-autocomplete="list" aria-expanded="false" aria-controls="timezoned-home-results" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore />
+							<ul id="timezoned-home-results" class="timezoned-results" role="listbox" aria-label="Locations" hidden></ul>
+						</div>
+					</div>
+					<div class="timezoned-add">
+						<button type="button" id="btn-add" class="timezoned-dropdown-button" aria-expanded="false"><span class="timezoned-bracket">[</span>+<span class="timezoned-bracket">]</span> Add timezone</button>
+						<button type="button" id="btn-remove-all"><span class="timezoned-bracket">[</span>&times;<span class="timezoned-bracket">]</span> Remove all</button>
+						<div id="timezoned-add-panel" class="timezoned-search timezoned-dropdown" hidden>
+							<input type="text" id="timezoned-search" placeholder="&nbsp;City" role="combobox" aria-label="Add timezone" aria-autocomplete="list" aria-expanded="false" aria-controls="timezoned-results" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore />
+							<ul id="timezoned-results" class="timezoned-results" role="listbox" aria-label="Timezones" hidden></ul>
+						</div>
+					</div>
+				</section>
+
+				<!-- INFO / SETTINGS / CREDITS -->
+				<section class="timezoned-info" aria-labelledby="info-title">
+					<h3 class="section-label"><span id="info-title"><span class="timezoned-glyph">?</span> Info <span class="opacity-15">/</span> Settings</span></h3>
+					<dl class="timezoned-key">
+						<div>
+							<dt class="opacity-25">Local:</dt>
+							<dd id="timezoned-current"></dd>
+						</div>
+						<div class="timezoned-key-first">
+							<dt class="opacity-25">Key:</dt>
+							<dd><span class="no-wrap"><span class="timezoned-key-bright" data-glyph="work">$</span> Work <span class="opacity-25" data-hours="work"></span> <span class="opacity-15">/</span></span> <span class="no-wrap"><span class="timezoned-key-bright" data-glyph="awake">~</span> Awake <span class="opacity-25" data-hours="awake"></span> <span class="opacity-15">/</span></span> <span class="no-wrap"><span class="timezoned-key-bright" data-glyph="night">z</span> Night <span class="opacity-25" data-hours="night"></span></span></dd>
+						</div>
+						<div class="timezoned-key-hint">
+							<dt class="opacity-25">Shortcuts:</dt>
+							<dd><span class="no-wrap"><span class="opacity-25">[</span><span class="timezoned-key-bright">&larr; <span class="opacity-15">/</span> &rarr;</span><span class="opacity-25">]</span> Hour</span> <span class="no-wrap"><span class="opacity-25">[</span><span class="timezoned-key-bright">N</span><span class="opacity-25">]</span> Now</span> <span class="no-wrap"><span class="opacity-25">[</span><span class="timezoned-key-bright">G</span><span class="opacity-25">]</span> Glyphs</span> <span class="no-wrap"><span class="opacity-25">[</span><span class="timezoned-key-bright">M</span><span class="opacity-25">]</span> Mode</span> <span class="no-wrap"><span class="opacity-25">[</span><span class="timezoned-key-bright">R</span><span class="opacity-25">]</span> Reset</span></dd>
+						</div>
+						<div class="timezoned-setting is-first">
+							<dt class="opacity-25" id="names-label">Names:</dt>
+							<dd role="group" aria-labelledby="names-label"><button type="button" data-setting="names" value="airport" aria-pressed="false">Airport</button> <span class="opacity-15">/</span> <button type="button" data-setting="names" value="city" aria-pressed="true">City</button></dd>
+						</div>
+						<div class="timezoned-setting">
+							<dt class="opacity-25" id="time-label">Time:</dt>
+							<dd role="group" aria-labelledby="time-label"><button type="button" data-setting="time" value="12h" aria-pressed="true">12h</button> <span class="opacity-15">/</span> <button type="button" data-setting="time" value="24h" aria-pressed="false">24h</button></dd>
+						</div>
+						<div class="timezoned-setting">
+							<dt class="opacity-25" id="date-label">Date:</dt>
+							<dd role="group" aria-labelledby="date-label"><button type="button" data-setting="date" value="day" aria-pressed="true">Fri 01 Jan</button> <span class="opacity-15">/</span> <button type="button" data-setting="date" value="month" aria-pressed="false">Fri Jan 01</button></dd>
+						</div>
+						<div class="timezoned-setting">
+							<dt class="opacity-25" id="map-label">Map:</dt>
+							<dd role="group" aria-labelledby="map-label"><button type="button" data-setting="map" value="atlantic" aria-pressed="true">Atlantic</button> <span class="opacity-15">/</span> <button type="button" data-setting="map" value="pacific" aria-pressed="false">Pacific</button></dd>
+						</div>
+						<div class="timezoned-setting">
+							<dt class="opacity-25" id="glyphs-label">Glyphs:</dt>
+							<dd role="group" aria-labelledby="glyphs-label" id="timezoned-glyph-sets"></dd>
+						</div>
+					</dl>
+					<button type="button" id="timezoned-reset" class="timezoned-reset"><span class="opacity-15">&#8985;</span> <span class="underline opacity-25">Reset settings</span></button>
+
+					<!-- CREDITS / INSTRUCTIONS -->
+					<div class="timezoned-credits">
+						<h3 class="section-label"><span><span class="timezoned-glyph">&amp;</span> Credits <span class="opacity-15">/</span> Instructions</span></h3>
+						<p class="timezoned-hint opacity-50"><span class="font-berkeley opacity-75">T1M3ZØN3D</span> was designed by <a href="https://dan.newman.is/" class="underline opacity-75">Dan Newman</a> <span class="opacity-25">(me)</span> and built with Claude Code.</p>
+						<p class="timezoned-hint opacity-50">Drag the slider to change the time. The clocks, map, and times all move together. Select a city to highlight it, then select more to compare. Use <span class="no-wrap font-berkeley"><span class="opacity-25">[</span><span class="opacity-75">+</span><span class="opacity-25">]</span></span> to add a timezone, <span class="no-wrap font-berkeley"><span class="opacity-25">[</span><span class="opacity-75">&times;</span><span class="opacity-25">]</span></span> to remove one, <span class="no-wrap font-berkeley"><span class="opacity-25">[</span><span class="opacity-75">/</span><span class="opacity-25">]</span></span> to show or hide its clock, and <span class="no-wrap font-berkeley"><span class="opacity-25">[</span><span class="opacity-75">@</span><span class="opacity-25">]</span></span> to change your location.</p>
+						<p class="timezoned-hint opacity-50">The ASCII map uses text to shade where it’s day or night. Daylight saving is included. Your cities and settings are saved in this browser only.</p>
+						<p class="timezoned-hint opacity-50">Tick. Tock. <span class="opacity-25">\m/</span></p>
+					</div>
+				</section>
+
+			</div>
+		</section>
+
+		<!-- FOOTER -->
+		<footer>
+			<a href="/"><img class="logo" src="/filing/v5/assets/logo.svg" alt="DAN" width="110" height="82" /></a>
+			<p class="logo-caption"><span class="opacity-15">&#8985;</span> <span class="opacity-25">/logo.svg</span> <span class="opacity-15">(Braun &amp; Dieter Rams Homage)</span></p>
+			<p class="arrow"><a href="#top">&uarr;</a></p>
+			<p class="footer-meta"><span class="opacity-25">E:</span> <a href="mailto:dan@newman.is"><span class="opacity-25">mailto:</span> <span class="opacity-50">dan</span> <span class="opacity-25">[at]</span> <span class="opacity-50">newman</span> <span class="opacity-25">[dot]</span> <span class="opacity-50">is</span> <span class="opacity-25">&rarr;</span></a> <br /> <span class="opacity-25">M:</span> <a href="#" class="mode-dark">Dark</a> <span class="opacity-25">/</span> <a href="#" class="mode-light">Light</a>&nbsp;&nbsp;&nbsp;<span class="opacity-25">V:</span> <span class="opacity-50">5.0</span> <span class="opacity-25">(WIP) /</span> <a href="/archiving/v4/" class="opacity-50">4.0</a> <span class="opacity-25">(Archived)</span></p>
+			<p class="footer-credit"><button type="button" class="letter-d-overlay-trigger"> Brought to you by the letter D <span class="opacity-25">(U+0044).</span> </button><br /> <span class="opacity-25">Copyright &copy; 1982&mdash;2027.</span></p>
+		</footer>
+
+	</div>
+
+	<div class="letter-d-overlay" id="letter-d-overlay" aria-hidden="true"></div>
+
+	<script src="/building/timezoned/map-data.js"></script>
+	<script src="/building/timezoned/app.js"></script>
+	<script src="/filing/v5/js/main.js" defer></script>
+	<script src="/filing/v5/js/clock.js" defer></script>
+
+</body>
+
+</html>

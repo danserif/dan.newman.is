@@ -1,0 +1,986 @@
+/* T1M3ZØN3D — /building/timezoned/
+   Scoped to .timezoned-app and mapped onto the site tokens, so dark / light / accent modes come from styles.css.
+   FILE MAP
+   — 1. Shell, intro, toolbar
+   — 2. Map
+   — 3. Times
+   — 4. Responsive: ≥2300 (side by side), ≤2660, ≤1640, ≤640 */
+
+/* ==========================================================================
+   1. SHELL, INTRO, TOOLBAR — same scale as danscii and ABC.PDF
+   ========================================================================== */
+
+.timezoned-app {
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap-section);
+	max-width: var(--max-width);
+	margin: 0 auto;
+	padding: var(--gap-section) var(--padding-x);
+	width: 100%;
+	box-sizing: border-box;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.timezoned-intro {
+	margin: clamp(2.5rem, 6vw, 5rem) 0 2.5rem;
+}
+
+.timezoned-intro h1 {
+	font-family: "Berkeley Mono", monospace;
+	font-size: clamp(1.75rem, 3.25vw, 2.25rem);
+	line-height: 1.2;
+	letter-spacing: 0.02em;
+	margin: 0 0 1.25rem;
+	font-weight: normal;
+	color: var(--color-text);
+}
+
+/* Fixed width so the glitch doesn't shift (APP) */
+.timezoned-title-glitch {
+	display: inline-block;
+	min-width: 9ch;
+	font-variant-numeric: tabular-nums;
+}
+
+.timezoned-intro p {
+	margin: 0;
+	font-size: 18px;
+	line-height: 26px;
+	color: var(--opacity-90);
+}
+
+.timezoned-intro p + p {
+	margin-top: 0.75rem;
+	font-size: 14px;
+	line-height: 22px;
+}
+
+/* Site header: scrolls away here, so only the toolbar pins, like ABC.PDF.
+   main.js still adds .is-stuck, so hold the resting padding or the page would jump. */
+.timezoned-page {
+	--timezoned-header-pad: 24px;
+}
+
+.page.timezoned-page > header.info,
+.page.timezoned-page > header.info.is-stuck {
+	position: static;
+	padding-top: var(--timezoned-header-pad);
+	transition: none;
+}
+
+@media only screen and (min-width: 1081px) {
+	.timezoned-page {
+		--timezoned-header-pad: 32px;
+	}
+}
+
+@media only screen and (min-width: 1641px) {
+	.timezoned-page {
+		--timezoned-header-pad: 40px;
+	}
+}
+
+@media only screen and (min-width: 2661px) {
+	.timezoned-page {
+		--timezoned-header-pad: 48px;
+	}
+}
+
+/* Toolbar: the same bar as ABC.PDF. Full width with an inset rule once .is-stuck (toggled in app.js). */
+.timezoned-toolbar {
+	position: sticky;
+	top: 0;
+	z-index: 490;
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	padding: 16px 0;
+	background-color: var(--color-bg);
+	border-bottom: 1px dashed var(--color-border);
+	font-size: 12px;
+	line-height: 24px;
+}
+
+/* The clocks' label, until the app name takes its place */
+.timezoned-app .section-label.toolbar-label {
+	min-width: calc(11ch * 14 / 12); /* as wide as the app name, so the time stays put */
+	margin: 0;
+	padding: 0;
+	border: 0;
+	white-space: nowrap;
+}
+
+.timezoned-app .is-stuck .toolbar-label {
+	display: none;
+}
+
+/* Title only once the intro's has scrolled away */
+.toolbar-title {
+	display: none;
+	margin: 0;
+	color: var(--color-text);
+	font-size: 14px; /* matches the site header row */
+	white-space: nowrap;
+}
+
+.timezoned-toolbar.is-stuck .toolbar-title {
+	display: block;
+}
+
+/* Easier to tap, without a taller bar */
+.timezoned-app .timezoned-toolbar :is(a, button) {
+	margin: -0.5rem 0;
+	padding: 0.5rem 0;
+}
+
+/* Your current time. Cut short before it can push the buttons off the bar. */
+.toolbar-time {
+	flex: 1 1 0;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-text);
+}
+
+/* Muted, so the app name is the bright one */
+.toolbar-place,
+.toolbar-when {
+	color: var(--opacity-50);
+}
+
+#btn-now,
+.toolbar-add {
+	flex-shrink: 0;
+	white-space: nowrap;
+	color: var(--color-text);
+}
+
+.toolbar-add {
+	position: relative;
+}
+
+/* Hangs from the right, so it stays on the page */
+.toolbar-add .timezoned-dropdown {
+	top: calc(100% + 0.5rem);
+	right: 0;
+	max-width: none;
+	line-height: 1.5;
+}
+
+/* As faint as the bar's other brackets */
+.timezoned-toolbar .timezoned-bracket {
+	opacity: 0.25;
+}
+
+@media only screen and (min-width: 1081px) {
+	.timezoned-toolbar.is-stuck {
+		margin: 0 calc(-1 * var(--padding-x));
+		padding-left: var(--padding-x);
+		padding-right: var(--padding-x);
+		border-bottom-color: transparent;
+	}
+
+	.timezoned-toolbar.is-stuck::after {
+		content: "";
+		position: absolute;
+		left: var(--padding-x);
+		right: var(--padding-x);
+		bottom: -1px;
+		border-bottom: 1px dashed var(--color-border);
+		pointer-events: none;
+	}
+}
+
+.timezoned-workspace {
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap-section);
+	margin-top: 1.5rem;
+}
+
+.timezoned-app .section-label {
+	display: flex;
+	align-items: baseline;
+	gap: 1ch;
+	margin: 0 0 1rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px dashed var(--color-border);
+}
+
+.timezoned-glyph {
+	color: var(--opacity-15);
+}
+
+/* ==========================================================================
+   2. MAP
+   ========================================================================== */
+
+.timezoned-map-frame {
+	position: relative;
+	aspect-ratio: 40 / 17; /* 360° by 153°. Holds its height while the map redraws. */
+	min-height: 0; /* the old map's rows don't stretch it when the window narrows */
+	overflow-anchor: none; /* redraws don't move the page */
+}
+
+/* app.js sets the character size to whole screen pixels, and how many fill the frame. */
+.timezoned-map-grid {
+	margin: 0;
+	white-space: pre;
+	overflow: hidden;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.timezoned-map-grid .is-sea {
+	color: var(--opacity-15);
+}
+
+.timezoned-map-grid .is-land {
+	color: var(--opacity-50);
+}
+
+.timezoned-map-grid .is-night {
+	color: var(--opacity-50);
+}
+
+.timezoned-map-grid.is-dim-night .is-night {
+	color: var(--opacity-25);
+}
+
+/* Each marker is centred on its point. The label holds the "*" (yours) or "+", which sits on that point too. */
+.timezoned-markers {
+	position: absolute;
+	inset: 0;
+	font-family: "Berkeley Mono", monospace;
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.timezoned-marker {
+	position: absolute;
+	width: 1ch;
+	height: 16px;
+	margin: -8px 0 0 -0.5ch;
+	color: var(--color-text);
+	white-space: pre;
+	cursor: pointer;
+}
+
+.timezoned-marker:is(.is-local, .is-picked) {
+	z-index: 1;
+}
+
+.timezoned-marker.is-picked {
+	color: var(--color-accent);
+}
+
+/* A solid block with the text knocked out. Positioned in app.js.
+   On the left of a point the order flips, so the "*" or "+" is always the end nearest it. */
+.timezoned-marker-label {
+	position: absolute;
+	top: 0;
+	left: -0.5ch;
+	display: flex;
+	gap: 1ch;
+	padding: 0 0.5ch;
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+
+.is-picked > .timezoned-marker-label {
+	background: var(--color-accent);
+}
+
+/* Always name then time, with the "*" or "+" on whichever end is nearest the spot */
+.timezoned-marker.is-left .timezoned-marker-point {
+	order: 1;
+}
+
+.timezoned-marker-time {
+	font-variant-numeric: tabular-nums;
+}
+
+/* No room for a time: just the "+" (or your "*"), until the marker or its row is hovered. */
+.timezoned-marker.is-crowded:not(.is-active, :hover) :is(.timezoned-marker-time, .timezoned-marker-name) {
+	display: none;
+}
+
+.timezoned-marker.is-active,
+.timezoned-marker:hover {
+	z-index: 2;
+}
+
+
+/* ==========================================================================
+   3. TIMES
+   ========================================================================== */
+
+.timezoned-times {
+	margin-top: 1.5rem;
+}
+
+/* Chosen date and time, and [Now], at the right of the heading */
+.timezoned-app button {
+	appearance: none;
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.timezoned-app button[hidden] {
+	display: none;
+}
+
+.timezoned-app button:hover {
+	opacity: var(--link-hover-opacity);
+}
+
+/* Already showing now: nothing to go back to */
+#btn-now[aria-disabled="true"] {
+	color: var(--opacity-50);
+	cursor: default;
+}
+
+/* Half of an already muted colour, so the brackets match the other button's */
+.timezoned-toolbar #btn-now[aria-disabled="true"] .timezoned-bracket {
+	opacity: 0.5;
+}
+
+#btn-now[aria-disabled="true"]:hover {
+	opacity: 1;
+}
+
+.timezoned-app :focus-visible {
+	outline: 1px solid var(--opacity-50);
+	outline-offset: 2px;
+}
+
+/* --line-x is set in app.js. The line covers every row, so it's one moment in all of them. */
+.timezoned-timeline {
+	--name-col: 22ch; /* narrower for airport codes, set in app.js */
+	--time-col: 12ch; /* narrower for 24h */
+	--place-col: calc(var(--name-col) + var(--time-col) + 12ch); /* name, time, difference */
+	--end-col: 9ch; /* [/] [×] */
+	position: relative;
+	padding: 0.5rem var(--end-col) 0.5rem var(--place-col);
+	font-family: "Berkeley Mono", monospace;
+	font-size: 12px;
+	line-height: 20px;
+	cursor: ew-resize;
+	user-select: none;
+	-webkit-user-select: none;
+	touch-action: pan-y; /* sideways swipes move time, vertical ones scroll the page */
+}
+
+.timezoned-line {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: calc(var(--place-col) + var(--line-x, 0px));
+	width: 1px;
+	background: var(--color-text);
+}
+
+/* A cap on each end, one character wide */
+.timezoned-line::before,
+.timezoned-line::after {
+	content: "";
+	position: absolute;
+	left: calc(0.5px - 0.5ch);
+	width: 1ch;
+	height: 1px;
+	background: var(--color-text);
+}
+
+.timezoned-line::before {
+	top: 0;
+}
+
+.timezoned-line::after {
+	bottom: 0;
+}
+
+.timezoned-zones {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.timezoned-zone+.timezoned-zone {
+	margin-top: 0.75rem;
+}
+
+.timezoned-zone {
+	position: relative;
+}
+
+/* One row each. Fixed on the left: the name, time and difference. Then the bar, then [×]. */
+.timezoned-zone-place {
+	position: absolute;
+	top: 0;
+	left: calc(-1 * var(--place-col));
+	display: grid;
+	grid-template-columns: var(--name-col) var(--time-col) 1fr;
+	gap: 1ch;
+	width: calc(var(--place-col) - 1ch);
+	cursor: pointer;
+}
+
+/* The name and its timezone. Long names are cut short, never the timezone. */
+.timezoned-zone-title {
+	display: flex;
+	gap: 1ch;
+	min-width: 0;
+}
+
+.timezoned-zone-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-align: left;
+	color: var(--color-text);
+}
+
+.timezoned-zone-short,
+.timezoned-zone-detail {
+	flex-shrink: 0;
+	white-space: nowrap;
+	color: var(--opacity-25);
+}
+
+.timezoned-zone-label {
+	white-space: pre;
+}
+
+.timezoned-zone-time {
+	color: var(--color-text);
+	font-variant-numeric: tabular-nums;
+}
+
+.timezoned-zone-clock,
+.timezoned-zone-home,
+.timezoned-zone-remove {
+	position: absolute;
+	top: 0;
+	right: calc(-1 * var(--end-col));
+	z-index: 1;
+}
+
+/* All the same, on highlighted rows too */
+.timezoned-app :is(.timezoned-zone-clock, .timezoned-zone-home, .timezoned-zone-remove) {
+	color: var(--color-text);
+}
+
+.timezoned-bracket {
+	opacity: 0.5;
+}
+
+/* No box: the brackets brighten for keyboard focus instead */
+.timezoned-app .timezoned-dropdown-button:focus-visible {
+	outline: none;
+}
+
+.timezoned-dropdown-button:focus-visible .timezoned-bracket {
+	opacity: 1;
+}
+
+/* The dropdowns under [@] and [+] */
+.timezoned-dropdown {
+	position: absolute;
+	z-index: 10;
+	width: 20rem;
+	max-width: 100%;
+	background: var(--color-bg);
+}
+
+.timezoned-dropdown[hidden] {
+	display: none;
+}
+
+.timezoned-home {
+	top: 1.75rem;
+	right: calc(-1 * var(--end-col));
+}
+
+.timezoned-zone-clock {
+	right: calc(4ch - var(--end-col));
+}
+
+/* Muted only while the place has no clock */
+.timezoned-app .timezoned-zone-clock[aria-pressed="false"] {
+	color: var(--opacity-25);
+}
+
+/* Tooltips: the page's background with a border, like the dropdowns, above the button and lined up with its right edge */
+.timezoned-app button[data-tip]:is(:hover, :focus-visible) {
+	z-index: 3;
+	opacity: 1; /* the usual hover fade would fade the tooltip too */
+}
+
+@media (hover: hover) {
+	.timezoned-app button[data-tip]:hover {
+		color: var(--color-text);
+	}
+
+	.timezoned-app button[data-tip]:is(:hover, :focus-visible):not([aria-expanded="true"])::after {
+		content: attr(data-tip);
+		position: absolute;
+		right: 0;
+		bottom: calc(100% + 2px);
+		padding: 1px 1ch;
+		background: var(--color-bg);
+		border: 1px solid var(--color-border);
+		color: var(--color-text);
+		line-height: 18px;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+}
+
+.timezoned-bar {
+	white-space: pre;
+	overflow: hidden;
+}
+
+/* Measures the character width, then goes */
+.timezoned-probe {
+	position: absolute;
+	visibility: hidden;
+}
+
+.timezoned-bar .is-night {
+	color: var(--opacity-25);
+}
+
+.timezoned-bar .is-awake,
+.timezoned-bar .is-weekend {
+	color: var(--opacity-50);
+}
+
+.timezoned-bar .is-work {
+	color: var(--opacity-75);
+}
+
+.timezoned-bar .is-date {
+	color: var(--opacity-50);
+}
+
+/* Places picked on the map, and your own, to compare */
+.timezoned-zone.is-picked :is(.timezoned-zone-name, .timezoned-zone-time, .is-work) {
+	color: var(--color-accent);
+}
+
+/* The same strengths as the other rows, in the accent colour */
+.timezoned-zone.is-picked :is(.is-awake, .is-weekend, .is-date, .timezoned-zone-time .opacity-50) {
+	color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+.timezoned-zone.is-picked :is(.is-night, .timezoned-zone-short, .timezoned-zone-detail) {
+	color: color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+/* Add a place */
+.timezoned-add {
+	position: relative;
+	margin-top: 1rem;
+	padding-top: 1rem;
+	border-top: 1px dashed var(--color-border);
+	font-family: "Berkeley Mono", monospace;
+}
+
+#btn-remove-all {
+	margin-left: 1.25rem;
+}
+
+#btn-remove-all[hidden] {
+	display: none;
+}
+
+.timezoned-add .timezoned-dropdown {
+	top: calc(100% + 0.25rem);
+	left: 0;
+}
+
+.timezoned-home .timezoned-search {
+	position: relative;
+}
+
+.timezoned-search input {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0.4rem 0.65rem;
+	background: transparent;
+	border: 1px solid var(--color-border);
+	border-radius: 0;
+	color: var(--color-text);
+	font: inherit;
+}
+
+.timezoned-search input:focus-visible {
+	outline: none; /* the caret shows focus, as in ABC.PDF */
+}
+
+.timezoned-search input::placeholder {
+	color: var(--opacity-25);
+}
+
+.timezoned-results {
+	position: absolute;
+	top: calc(100% - 1px);
+	left: 0;
+	right: 0;
+	z-index: 10;
+	margin: 0;
+	padding: 0.5rem 0;
+	list-style: none;
+	background: var(--color-bg);
+	border: 1px solid var(--color-border);
+}
+
+.timezoned-results[hidden] {
+	display: none;
+}
+
+.timezoned-result {
+	display: flex;
+	justify-content: space-between;
+	gap: 2ch;
+	padding: 0.4rem 0.65rem;
+	color: var(--opacity-50);
+	cursor: pointer;
+}
+
+.timezoned-result.is-empty {
+	cursor: default;
+}
+
+.timezoned-result:not(.is-empty):hover,
+.timezoned-result.is-current {
+	color: var(--color-text);
+}
+
+.timezoned-result-time {
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+/* What the characters and keys mean */
+.timezoned-info {
+	margin-top: 1.5rem;
+}
+
+.timezoned-key {
+	margin: 0;
+	font-family: "Berkeley Mono", monospace;
+	line-height: 20px;
+	color: var(--opacity-50);
+}
+
+.timezoned-key div {
+	display: flex;
+	gap: 2ch;
+}
+
+.timezoned-key dt {
+	flex: 0 0 10ch;
+}
+
+.timezoned-key dd {
+	font-variant-numeric: tabular-nums;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1ch;
+	margin: 0;
+}
+
+.timezoned-key .timezoned-key-first,
+.timezoned-key .timezoned-setting.is-first {
+	margin-top: 20px; /* one line */
+}
+
+/* The option in use matches the text around it. The other is muted. */
+.timezoned-setting button[aria-pressed="false"] {
+	color: var(--opacity-25);
+}
+
+/* Like danscii's */
+.timezoned-app .timezoned-reset {
+	display: block;
+	margin-top: 20px;
+	font-family: "Berkeley Mono", monospace;
+	font-size: 12px;
+	line-height: 20px;
+}
+
+/* Credits, set like the other apps' */
+.timezoned-credits {
+	margin-top: 3rem;
+}
+
+.timezoned-hint {
+	max-width: 92ch;
+	margin: 0;
+	font-size: 12px;
+	line-height: 20px;
+}
+
+.timezoned-hint + .timezoned-hint {
+	margin-top: 0.75rem;
+}
+
+/* Glyphs, keys and your location stand out from the words around them */
+.timezoned-key-bright {
+	color: var(--opacity-75);
+}
+
+.timezoned-key-hint dd {
+	gap: 0 3ch;
+}
+
+.timezoned-app .no-wrap {
+	white-space: nowrap;
+}
+
+/* No keyboard, no key hints */
+@media (hover: none) {
+	.timezoned-key .timezoned-key-hint {
+		display: none;
+	}
+}
+
+/* ---------- Clocks ---------- */
+
+.timezoned-clocks {
+	min-width: 0; /* scrolls instead of stretching the page */
+	margin-bottom: 2rem;
+}
+
+.timezoned-clock-row {
+	display: grid; /* one row, with its columns set in app.js */
+	justify-content: space-between;
+	gap: 1rem;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--opacity-25) transparent;
+	margin: 0 -10px; /* lines the first and last clocks up with the page edges */
+	padding: 0.5rem 0;
+	list-style: none;
+	font-family: "Berkeley Mono", monospace;
+	font-size: 12px;
+	line-height: 20px;
+	text-align: center;
+}
+
+.timezoned-clock-row.is-scrolling {
+	justify-content: start;
+	padding-bottom: 1rem; /* clear of the scrollbar */
+}
+
+/* Fades out at whichever end has more */
+.timezoned-clock-row:is(.has-more-left, .has-more-right) {
+	--fade-left: 0px;
+	--fade-right: 0px;
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+	mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+}
+
+.timezoned-clock-row.has-more-left {
+	--fade-left: 4rem;
+}
+
+.timezoned-clock-row.has-more-right {
+	--fade-right: 4rem;
+}
+
+.timezoned-clock-row li {
+	display: flex;
+	flex-direction: column;
+	color: var(--color-text);
+	cursor: pointer;
+}
+
+.timezoned-clock-row li.is-picked {
+	color: var(--color-accent);
+}
+
+.timezoned-clock-row li.is-picked .opacity-50 {
+	color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+.timezoned-clock-row svg {
+	display: block;
+	width: 80%; /* leaves air between clocks, while the names keep the full width */
+	margin: 0 auto 0.75rem;
+	fill: currentColor;
+	stroke: currentColor;
+	stroke-linecap: round;
+}
+
+.timezoned-clock-mark {
+	stroke-width: 2;
+	stroke-linecap: butt;
+	opacity: 0.5;
+}
+
+.timezoned-clock-hour {
+	stroke-width: 4.5;
+}
+
+.timezoned-clock-minute {
+	stroke-width: 3;
+}
+
+.timezoned-clock-cap {
+	stroke: none;
+}
+
+/* ==========================================================================
+   4. RESPONSIVE
+   ========================================================================== */
+
+/* Largest screens: map and times side by side */
+@media only screen and (min-width: 2300px) {
+	.timezoned-workspace {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		grid-template-rows: auto auto 1fr; /* a long list doesn't push the key away from the map */
+		column-gap: 4.5rem; /* room for Sydney's label to hang off the map */
+		align-items: start;
+	}
+
+	.timezoned-clocks {
+		grid-column: 1 / -1;
+	}
+
+	/* Full-size clocks here */
+	.timezoned-clock-row {
+		margin: 0;
+	}
+
+	.timezoned-clock-row svg {
+		width: 100%;
+	}
+
+	.timezoned-map {
+		grid-row: 2;
+		grid-column: 1;
+	}
+
+	.timezoned-times {
+		grid-row: 2 / span 2;
+		grid-column: 2;
+		margin-top: 0;
+	}
+
+	.timezoned-info {
+		grid-row: 3;
+		grid-column: 1;
+	}
+}
+
+@media only screen and (max-width: 2660px) {
+	.timezoned-intro p {
+		font-size: 16px;
+		line-height: 24px;
+	}
+}
+
+@media only screen and (max-width: 1640px) {
+	.timezoned-intro p {
+		font-size: 15px;
+		line-height: 22px;
+	}
+}
+
+/* Too narrow for the label or app name beside the time */
+@media only screen and (max-width: 720px) {
+	.timezoned-toolbar.is-stuck .toolbar-title,
+	.timezoned-app .section-label.toolbar-label {
+		display: none;
+	}
+}
+
+@media only screen and (max-width: 640px) {
+	.timezoned-intro p {
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	.timezoned-intro p + p {
+		font-size: 11px;
+		line-height: 17px;
+	}
+
+	/* Only room for the time and [*] Now */
+	.toolbar-place,
+	.toolbar-add {
+		display: none;
+	}
+
+	/* On its own here, so it stays bright */
+	.toolbar-when {
+		color: inherit;
+	}
+
+	/* No room for a column: the place sits above its bar, and the time at the right. */
+	.timezoned-timeline {
+		--place-col: 0px;
+		--end-col: 0px;
+	}
+
+	.timezoned-zone-place {
+		position: static;
+		display: flex;
+		width: auto;
+		height: 24px;
+		line-height: 24px;
+		padding-right: 20ch;
+	}
+
+	.timezoned-zone-clock,
+	.timezoned-zone-home,
+	.timezoned-zone-remove {
+		top: 2px; /* centred in the 24px row */
+	}
+
+	.timezoned-zone-clock {
+		right: 3ch;
+	}
+
+	.timezoned-zone+.timezoned-zone {
+		margin-top: 1rem;
+	}
+
+	.timezoned-zone-label {
+		position: absolute;
+		top: 0;
+		right: 7ch; /* clear of [/][×] */
+	}
+
+	/* Text covers the line, so it stays readable. */
+	.timezoned-zone-title,
+	.timezoned-zone-detail,
+	.timezoned-zone-label {
+		z-index: 1;
+		background: var(--color-bg);
+	}
+
+	.timezoned-zone-title,
+	.timezoned-zone-detail {
+		position: relative;
+	}
+}
