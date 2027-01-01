@@ -159,6 +159,11 @@
 	gap: 0.35rem;
 }
 
+/* Faint symbol before each section heading, as on ABC.PDF and T1M3ZØN3D. */
+.danscii-glyph {
+	color: var(--opacity-15);
+}
+
 /* Direct field labels only — not nested toggle options (those set their own color/opacity). */
 .danscii-field > label,
 .danscii-field-label {
