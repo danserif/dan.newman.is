@@ -1038,7 +1038,7 @@
 		measure();
 	}
 
-	/** Your own time, in the toolbar and Info. Always the current one, wherever the line is. */
+	/** Your own time, in Info. Always the current one, wherever the line is. */
 	function renderLocal() {
 		const at = Date.now();
 		const wall = wallTime(localZone.tz, at);
@@ -1052,14 +1052,6 @@
 			span("opacity-15 timezoned-key-slash", "/"),
 			" ",
 			when,
-		);
-		const place = span("toolbar-place");
-		place.append(displayName(localZone), " ", span("opacity-25", "/"), " ");
-		els.toolbarTime.replaceChildren(
-			place,
-			span("toolbar-when", `${formatDate(wall)}, ${formatTime(wall)}`),
-			" ",
-			span("opacity-25", `(${shortName(localZone.tz, at)})`),
 		);
 	}
 
@@ -1478,7 +1470,6 @@
 		els.line = document.getElementById("timezoned-line");
 		els.current = document.getElementById("timezoned-current");
 		els.now = document.getElementById("btn-now");
-		els.toolbarTime = document.getElementById("toolbar-time");
 		els.settings = Array.from(document.querySelectorAll("[data-setting]"));
 		els.settings.forEach((btn) => btn.addEventListener("click", () => changeSetting(btn.dataset.setting, btn.value)));
 		buildGlyphButtons();

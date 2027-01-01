@@ -105,7 +105,6 @@
 
 /* The clocks' label, until the app name takes its place */
 .timezoned-app .section-label.toolbar-label {
-	min-width: calc(11ch * 14 / 12); /* as wide as the app name, so the time stays put */
 	margin: 0;
 	padding: 0;
 	border: 0;
@@ -135,22 +134,9 @@
 	padding: 0.5rem 0;
 }
 
-/* Your current time. Cut short before it can push the buttons off the bar. */
-.toolbar-time {
-	flex: 1 1 0;
-	min-width: 0;
-	margin: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	font-variant-numeric: tabular-nums;
-	color: var(--color-text);
-}
-
-/* Muted, so the app name is the bright one */
-.toolbar-place,
-.toolbar-when {
-	color: var(--opacity-50);
+/* Pushes the buttons to the right */
+#btn-now {
+	margin-left: auto;
 }
 
 #btn-now,
@@ -931,7 +917,7 @@
 	}
 }
 
-/* Too narrow for the label or app name beside the time */
+/* Too narrow for the Info rows to fit on one line */
 @media only screen and (max-width: 720px) {
 	/* No room for these on one line, so each part gets its own */
 	#timezoned-current,
@@ -946,11 +932,6 @@
 
 	.timezoned-key .timezoned-key-hint {
 		margin-top: 20px; /* one line */
-	}
-
-	.timezoned-toolbar.is-stuck .toolbar-title,
-	.timezoned-app .section-label.toolbar-label {
-		display: none;
 	}
 }
 
@@ -970,15 +951,14 @@
 		line-height: 17px;
 	}
 
-	/* Only room for the time and [*] Now */
-	.toolbar-place,
-	.toolbar-add {
-		display: none;
+	/* The smallest phones can't fit the date on one line */
+	#timezoned-current .no-wrap {
+		white-space: normal;
 	}
 
-	/* On its own here, so it stays bright */
-	.toolbar-when {
-		color: inherit;
+	/* A shorter Add */
+	.toolbar-add-word {
+		display: none;
 	}
 
 	/* No room for a column: the place sits above its bar, and the time at the right. */
