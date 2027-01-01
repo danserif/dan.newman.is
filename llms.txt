@@ -22,7 +22,8 @@ Graphic design, branding and identity, creative direction, design systems, websi
 ## Tools
 
 - [DANSCII](https://dan.newman.is/building/danscii/): ASCII playground app — animated from any uploaded image, with live parameter controls, and a downloadable zip.
-- [ABC.PDF](https://dan.newman.is/building/abcpdf/): Minimal PDF generator for making and saving invoices in the browser — edit with a live preview, track draft / sent / paid, set defaults and a footer, and export a white or black PDF. Free, no account needed. Invoices and settings are saved in the browser only, with JSON backup and restore.
+- [ABC.PDF](https://dan.newman.is/building/abcpdf/): Minimal PDF generator for making and saving invoices in the browser — edit with a live preview, track draft / sent / paid, set defaults and a footer, and export a white or black PDF. Invoices and settings are saved in the browser only, with JSON backup and restore.
+- [T1M3ZØN3D](https://dan.newman.is/building/timezoned/): Minimal ASCII world map for working across timezones — add cities, drag a slider, and compare times.
 - In progress, no public pages yet: STØNK$¥, B² (Book Book), (W)1CK3T5.
 
 ## Portfolio
