@@ -12,3 +12,6 @@ filing/v5/README.md
 # Claude Code project notes
 CLAUDE.md
 .claude/
+
+# ABC.PDF backups (client and bank details)
+abcpdf-invoices-*.json
