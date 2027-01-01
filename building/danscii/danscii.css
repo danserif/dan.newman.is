@@ -40,7 +40,7 @@
 	color: var(--opacity-90);
 }
 
-.danscii-intro p+p {
+.danscii-intro p + p {
 	margin-top: 0.75rem;
 	font-size: 14px;
 	line-height: 22px;
@@ -105,7 +105,7 @@
 	margin-bottom: 2.75rem;
 }
 
-.danscii-meta .danscii-hint+.danscii-hint {
+.danscii-meta .danscii-hint + .danscii-hint {
 	margin-top: 0.75rem;
 }
 
@@ -116,15 +116,23 @@
 }
 
 .danscii-status {
-	display: grid;
-	grid-template-columns: max-content minmax(0, 1fr);
-	column-gap: 1.25rem;
-	row-gap: 0.2rem;
+	columns: 2 17rem;
+	column-gap: 2rem;
+	max-width: 44rem;
 	margin: 0;
 	font-size: 11px;
 	line-height: 1.45;
 	min-height: 1.2em;
 	word-break: break-word;
+}
+
+.danscii-status div {
+	display: grid;
+	/* Fits the longest label, "Background colour". */
+	grid-template-columns: 11.5em minmax(0, 1fr);
+	column-gap: 1rem;
+	padding-bottom: 0.2rem;
+	break-inside: avoid;
 }
 
 .danscii-status dt {
@@ -152,7 +160,7 @@
 }
 
 /* Direct field labels only — not nested toggle options (those set their own color/opacity). */
-.danscii-field>label,
+.danscii-field > label,
 .danscii-field-label {
 	opacity: 0.55;
 	text-transform: uppercase;
@@ -361,14 +369,13 @@
 }
 
 .danscii-sliders-row {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: var(--danscii-row-gap, 1rem) var(--danscii-col-gap, 1.75rem);
 	align-items: flex-start;
 }
 
 .danscii-sliders-row .danscii-field {
-	flex: 1 1 10rem;
 	min-width: 0;
 	gap: 0.55rem;
 }
@@ -591,7 +598,9 @@
 	line-height: 1.15;
 	text-align: left;
 	cursor: pointer;
-	transition: opacity 0.2s ease, border-color 0.2s ease;
+	transition:
+		opacity 0.2s ease,
+		border-color 0.2s ease;
 }
 
 .danscii-file-trigger:hover {
@@ -603,7 +612,9 @@
 	padding: 0.25rem 0.65rem;
 	border: 1px solid var(--color-border);
 	color: var(--color-text);
-	transition: color 0.2s ease, border-color 0.2s ease;
+	transition:
+		color 0.2s ease,
+		border-color 0.2s ease;
 }
 
 .danscii-file-trigger:hover .danscii-file-button {
@@ -840,7 +851,6 @@
 }
 
 @media only screen and (max-width: 2660px) {
-
 	/* Notes under demo; slightly wider settings so Hover…Matrix stay on one row */
 	.danscii-lab {
 		grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 1fr);
@@ -870,7 +880,7 @@
 		line-height: 24px;
 	}
 
-	.danscii-intro p+p {
+	.danscii-intro p + p {
 		font-size: 13px;
 		line-height: 20px;
 	}
@@ -890,7 +900,7 @@
 		line-height: 22px;
 	}
 
-	.danscii-intro p+p {
+	.danscii-intro p + p {
 		font-size: 12px;
 		line-height: 18px;
 	}
@@ -957,7 +967,7 @@
 		line-height: 20px;
 	}
 
-	.danscii-intro p+p {
+	.danscii-intro p + p {
 		font-size: 11px;
 		line-height: 17px;
 	}
@@ -1062,8 +1072,11 @@
 		display: inline;
 	}
 
+	.danscii-sliders-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
 	.danscii-sliders-row .danscii-field {
-		flex: 1 1 100%;
 		min-width: 0;
 		gap: 0.3rem;
 	}

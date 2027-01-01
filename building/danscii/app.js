@@ -335,11 +335,17 @@
 	function readControls() {
 		var thr = Number(form.threshold && form.threshold.value);
 		var contrast = Number(form.contrast && form.contrast.value);
+		var shadows = Number(form.shadows && form.shadows.value);
+		var blankBg = Number(form.blankBg && form.blankBg.value);
+		var lift = Number(form.lift && form.lift.value);
 		return {
 			characters: readCharacters(),
 			density: Number(form.density.value) || 140,
 			threshold: Number.isFinite(thr) ? Math.max(0, Math.min(70, thr)) : 0,
 			contrast: Number.isFinite(contrast) ? Math.max(0, Math.min(100, contrast)) : 0,
+			shadows: Number.isFinite(shadows) ? Math.max(0, Math.min(100, shadows)) : 0,
+			blankBg: Number.isFinite(blankBg) ? Math.max(0, Math.min(20, blankBg)) : 0,
+			lift: Number.isFinite(lift) ? Math.max(0, Math.min(60, lift)) : 0,
 			invert: !!(form.invert && form.invert.value === "1"),
 			fg: form.colorFg.value || COLOR_DEFAULTS.fg,
 			hover: form.colorHover.value || COLOR_DEFAULTS.hover,
@@ -385,6 +391,9 @@
 			["Density", String(c.density)],
 			["Threshold", String(c.threshold)],
 			["Contrast", String(c.contrast)],
+			["Shadows", String(c.shadows)],
+			["Backdrop", String(c.blankBg)],
+			["Soften", String(c.lift)],
 			["Glyphs Colour", formatHex(c.fg)],
 			["Hover Colour", formatHex(c.hover)],
 			["Matrix Colour", formatHex(c.matrixColor)],
@@ -397,7 +406,7 @@
 		];
 		statusEl.innerHTML = rows
 			.map(function (row) {
-				return "<dt>" + escapeHtml(row[0]) + "</dt><dd>" + escapeHtml(row[1]) + "</dd>";
+				return "<div><dt>" + escapeHtml(row[0]) + "</dt><dd>" + escapeHtml(row[1]) + "</dd></div>";
 			})
 			.join("");
 	}
@@ -433,6 +442,27 @@
 		if (label) label.textContent = String(v);
 	}
 
+	function setShadowsControl(n) {
+		var v = Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
+		if (form.shadows) form.shadows.value = String(v);
+		var label = document.getElementById("shadows-val");
+		if (label) label.textContent = String(v);
+	}
+
+	function setBlankBgControl(n) {
+		var v = Number.isFinite(n) ? Math.max(0, Math.min(20, n)) : 0;
+		if (form.blankBg) form.blankBg.value = String(v);
+		var label = document.getElementById("blankBg-val");
+		if (label) label.textContent = String(v);
+	}
+
+	function setLiftControl(n) {
+		var v = Number.isFinite(n) ? Math.max(0, Math.min(60, n)) : 0;
+		if (form.lift) form.lift.value = String(v);
+		var label = document.getElementById("lift-val");
+		if (label) label.textContent = String(v);
+	}
+
 	var defaults = defaultColors();
 	syncColorInputs(defaults.fg, defaults.hover, defaults.bg, defaults.matrix);
 	if (charactersPreset) charactersPreset.value = DEFAULT_PRESET;
@@ -442,6 +472,9 @@
 	setDensityControl(densityForPageSize());
 	setThresholdControl(0);
 	setContrastControl(0);
+	setShadowsControl(0);
+	setBlankBgControl(0);
+	setLiftControl(0);
 
 	var controls = readControls();
 	var art = new Danscii(mount, {
@@ -453,6 +486,9 @@
 		densityBreakpoints: null,
 		threshold: controls.threshold,
 		contrast: controls.contrast,
+		shadows: controls.shadows,
+		blankBg: controls.blankBg,
+		lift: controls.lift,
 		invert: controls.invert,
 		characters: controls.characters,
 		hoverEnabled: controls.hoverEnabled,
@@ -516,13 +552,22 @@
 		var densityLabel = document.getElementById("density-val");
 		var thresholdLabel = document.getElementById("threshold-val");
 		var contrastLabel = document.getElementById("contrast-val");
+		var shadowsLabel = document.getElementById("shadows-val");
+		var blankBgLabel = document.getElementById("blankBg-val");
+		var liftLabel = document.getElementById("lift-val");
 		if (densityLabel) densityLabel.textContent = String(c.density);
 		if (thresholdLabel) thresholdLabel.textContent = String(c.threshold);
 		if (contrastLabel) contrastLabel.textContent = String(c.contrast);
+		if (shadowsLabel) shadowsLabel.textContent = String(c.shadows);
+		if (blankBgLabel) blankBgLabel.textContent = String(c.blankBg);
+		if (liftLabel) liftLabel.textContent = String(c.lift);
 		art.setCharacters(c.characters);
 		art.setDensity(c.density);
 		art.setThreshold(c.threshold);
 		if (typeof art.setContrast === "function") art.setContrast(c.contrast);
+		if (typeof art.setShadows === "function") art.setShadows(c.shadows);
+		if (typeof art.setBlankBg === "function") art.setBlankBg(c.blankBg);
+		if (typeof art.setLift === "function") art.setLift(c.lift);
 		art.setInvert(c.invert);
 		art.setColors(c.fg, c.hover, c.matrixColor);
 		art.setHoverEnabled(c.hoverEnabled);
@@ -758,6 +803,9 @@
 			setDensityControl(densityForPageSize());
 			setThresholdControl(0);
 			setContrastControl(0);
+			setShadowsControl(0);
+			setBlankBgControl(0);
+			setLiftControl(0);
 			bgUserSelected = false;
 			var resetColors = defaultColors();
 			syncColorInputs(
@@ -956,6 +1004,9 @@
 					"    densityBreakpoints: null,",
 					"    threshold: " + Number(c.threshold) + ",",
 					"    contrast: " + Number(c.contrast) + ",",
+					"    shadows: " + Number(c.shadows) + ",",
+					"    blankBg: " + Number(c.blankBg) + ",",
+					"    lift: " + Number(c.lift) + ",",
 					"    invert: " + (c.invert ? "true" : "false") + ",",
 					"    characters: " + JSON.stringify(chars) + ",",
 					"    hoverEnabled: " + (c.hoverEnabled ? "true" : "false") + ",",

@@ -47,6 +47,10 @@
 					characters: "",
 					threshold: 0, // 0–100: collapse toward blank (dark end, or bright end if invert)
 					contrast: 0, // 0–100: local contrast / edge punch (0 = none)
+					shadows: 0, // 0–100: recover detail buried in dark areas (0 = none)
+					lift: 0, // 0–100: soften by skipping the heaviest glyphs (0 = off)
+					blankBg: 0, // 0–100: blank areas darker than this that touch the image edge (0 = off)
+					feather: 25, // 0–100: how softly dark areas dissolve into a blanked background
 					invert: false, // reverse character ramp (dense glyphs on dark areas)
 					fg: "", // optional custom glyph colour (overrides mode palette)
 					hover: "", // optional custom hover/trail colour
@@ -150,6 +154,42 @@
 		setContrast(n) {
 			const v = Number(n);
 			this.options.contrast = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+			this._invalidateSizeCache();
+			this._buildGrid();
+			this._wake();
+		}
+		setShadows(n) {
+			const v = Number(n);
+			const next = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+			if (this.options.shadows === next) return;
+			this.options.shadows = next;
+			this._invalidateSizeCache();
+			this._buildGrid();
+			this._wake();
+		}
+		setLift(n) {
+			const v = Number(n);
+			const next = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+			if (this.options.lift === next) return;
+			this.options.lift = next;
+			this._invalidateSizeCache();
+			this._buildGrid();
+			this._wake();
+		}
+		setBlankBg(n) {
+			const v = Number(n);
+			const next = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+			if (this.options.blankBg === next) return;
+			this.options.blankBg = next;
+			this._invalidateSizeCache();
+			this._buildGrid();
+			this._wake();
+		}
+		setFeather(n) {
+			const v = Number(n);
+			const next = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+			if (this.options.feather === next) return;
+			this.options.feather = next;
 			this._invalidateSizeCache();
 			this._buildGrid();
 			this._wake();
@@ -283,6 +323,10 @@
 				density: this.options.density,
 				threshold: this.options.threshold,
 				contrast: this.options.contrast,
+				shadows: this.options.shadows,
+				lift: this.options.lift,
+				blankBg: this.options.blankBg,
+				feather: this.options.feather,
 				invert: !!this.options.invert,
 				characters: this.options.characters || this.ramp,
 				hoverCells: this.options.hoverCells,
@@ -552,8 +596,34 @@
 			}
 			const cols = dens;
 			const rows = this.gridRows;
+			const pct = (n) => Math.max(0, Math.min(100, Number(n) || 0)) / 100;
+			// Masks read the raw image; tone reads the shadow-recovered copy.
+			const gamma = 1 - 0.7 * pct(this.options.shadows);
+			const recover = (v) => v + (Math.pow(v, gamma) - v) * Math.pow(1 - v, 3); // fades out by the highlights
+			const tones = gamma < 1 ? lums.map(recover) : lums;
+			const lift = pct(this.options.lift);
+			const blankCut = pct(this.options.blankBg);
+			const featherAmt = pct(this.options.feather);
+			let bg = null;
+			let fade = null;
+			if (blankCut > 0) {
+				// The mask only depends on these, so other controls can reuse it.
+				const key = [cols, rows, blankCut, featherAmt].join();
+				let cache = this._bgCache;
+				if (!cache || cache.img !== this.img || cache.key !== key) {
+					const mask = this._backgroundMask(lums, cols, blankCut);
+					cache = this._bgCache = {
+						img: this.img,
+						key: key,
+						mask: mask,
+						fade: featherAmt > 0 ? this._edgeFade(mask, cols, featherAmt) : null,
+					};
+				}
+				bg = cache.mask;
+				fade = cache.fade;
+			}
 			for (let i = 0; i < len; i++) {
-				let lum = lums[i];
+				let lum = tones[i];
 				if (contrastAmt > 0) {
 					const x = i % cols;
 					const y = (i / cols) | 0;
@@ -565,7 +635,7 @@
 						for (let dx = -1; dx <= 1; dx++) {
 							const xx = x + dx;
 							if (xx < 0 || xx >= cols) continue;
-							sum += lums[yy * cols + xx];
+							sum += tones[yy * cols + xx];
 							n++;
 						}
 					}
@@ -584,8 +654,22 @@
 						t = lum <= thr ? 0 : (lum - thr) / (1 - thr);
 					}
 				}
+				// The heaviest glyphs sit at the dark end when inverted, the bright end otherwise.
+				if (lift > 0) t = invert ? lift + (1 - lift) * t : t * (1 - lift);
+				if (fade && fade[i] > 0) {
+					// Only dark cells dissolve toward blank, so lit areas keep their edge.
+					const dark = Math.max(0, 1 - lums[i] / 0.3);
+					const f = Math.min(1, fade[i] * (0.5 + this.noise[i])) * dark;
+					t = invert ? t + (1 - t) * f : t * (1 - f);
+				}
 				const idx = Math.min(ramp.length - 1, Math.floor(t * ramp.length));
-				const ch = ramp[idx];
+				let ch = ramp[idx];
+				if (bg && bg[i] === 1) ch = " ";
+				else if (bg && bg[i] === 2) {
+					// Small details on the blanked background: same glyphs as the plain, un-inverted image.
+					const plain = Math.min(ramp.length - 1, Math.floor(lums[i] * ramp.length));
+					ch = ramp[invert ? ramp.length - 1 - plain : plain];
+				}
 				this.target[i] = ch;
 				this.display[i] = ch;
 				if (ch && ch !== " ") this.liveCells.push(i);
@@ -602,6 +686,113 @@
 					if (this.wrapper.matches(":hover")) this._hovering = true;
 				} catch (e) {}
 			}
+		}
+
+		// Returns 0 = subject, 1 = background, 2 = small detail on the background.
+		// Flood fill inwards from the image edges through cells darker than `cut`.
+		// Gaps narrower than ~2% of the width (glasses frames, strands) aren't entered.
+		_backgroundMask(lums, cols, cut) {
+			const len = lums.length;
+			const rows = len / cols;
+			const rx = Math.max(1, Math.round(cols / 100));
+			const ry = Math.max(1, Math.round(rx / 2)); // cells are about twice as tall as wide
+			const offsets = [];
+			for (let dy = -ry; dy <= ry; dy++) {
+				for (let dx = -rx; dx <= rx; dx++) {
+					const ex = dx / (rx + 0.5);
+					const ey = dy / (ry + 0.5);
+					if (ex * ex + ey * ey <= 1) offsets.push([dx, dy]); // round, not square
+				}
+			}
+			const near = (i, test) => {
+				const x = i % cols;
+				const y = (i / cols) | 0;
+				for (let n = 0; n < offsets.length; n++) {
+					const xx = x + offsets[n][0];
+					const yy = y + offsets[n][1];
+					if (xx < 0 || xx >= cols || yy < 0 || yy >= rows) continue;
+					if (test(yy * cols + xx)) return true;
+				}
+				return false;
+			};
+			const isLit = (i) => lums[i] >= cut;
+			const core = new Uint8Array(len);
+			const stack = [];
+			const visit = (i) => {
+				if (core[i] || near(i, isLit)) return;
+				core[i] = 1;
+				stack.push(i);
+			};
+			for (let i = 0; i < len; i++) {
+				const x = i % cols;
+				if (x === 0 || x === cols - 1 || i < cols || i >= len - cols) visit(i);
+			}
+			while (stack.length) {
+				const i = stack.pop();
+				const x = i % cols;
+				if (x > 0) visit(i - 1);
+				if (x < cols - 1) visit(i + 1);
+				if (i >= cols) visit(i - cols);
+				if (i < len - cols) visit(i + cols);
+			}
+			// Grow back to the real outline.
+			const mask = new Uint8Array(len);
+			const inCore = (i) => core[i] === 1;
+			for (let i = 0; i < len; i++) {
+				if (!isLit(i) && near(i, inCore)) mask[i] = 1;
+			}
+			// Mark small islands (jacket buttons etc., under 0.5% of the grid) as 2.
+			const seen = new Uint8Array(len);
+			for (let i = 0; i < len; i++) {
+				if (mask[i] || seen[i]) continue;
+				const island = [i];
+				seen[i] = 1;
+				for (let n = 0; n < island.length; n++) {
+					const x = island[n] % cols;
+					const y = (island[n] / cols) | 0;
+					for (let yy = Math.max(0, y - 1); yy <= Math.min(rows - 1, y + 1); yy++) {
+						for (let xx = Math.max(0, x - 1); xx <= Math.min(cols - 1, x + 1); xx++) {
+							const j = yy * cols + xx;
+							if (mask[j] || seen[j]) continue;
+							seen[j] = 1;
+							island.push(j);
+						}
+					}
+				}
+				if (island.length < len * 0.005) {
+					for (let n = 0; n < island.length; n++) mask[island[n]] = 2;
+				}
+			}
+			return mask;
+		}
+
+		// 1 next to the blanked background, easing to 0 further in (up to 8% of the width).
+		_edgeFade(mask, cols, amount) {
+			const len = mask.length;
+			const reach = Math.max(1, cols * 0.08 * amount);
+			const dist = new Float32Array(len).fill(Infinity);
+			const relax = (i, j, cost) => {
+				if (dist[j] + cost < dist[i]) dist[i] = dist[j] + cost;
+			};
+			// Two-pass distance transform; rows count double as cells are about twice as tall as wide.
+			for (let i = 0; i < len; i++) {
+				if (mask[i]) dist[i] = 0;
+				const x = i % cols;
+				if (x > 0) relax(i, i - 1, 1);
+				if (i >= cols) relax(i, i - cols, 2);
+				if (i >= cols && x > 0) relax(i, i - cols - 1, 2.24);
+				if (i >= cols && x < cols - 1) relax(i, i - cols + 1, 2.24);
+			}
+			for (let i = len - 1; i >= 0; i--) {
+				const x = i % cols;
+				if (x < cols - 1) relax(i, i + 1, 1);
+				if (i < len - cols) relax(i, i + cols, 2);
+				if (i < len - cols && x > 0) relax(i, i + cols - 1, 2.24);
+				if (i < len - cols && x < cols - 1) relax(i, i + cols + 1, 2.24);
+			}
+			const fade = new Float32Array(len);
+			for (let i = 0; i < len; i++) fade[i] = Math.max(0, 1 - dist[i] / reach);
+			return fade;
 		}
 
 		_prefersReducedMotion() {
