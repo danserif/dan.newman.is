@@ -732,7 +732,7 @@
 
 /* Credits, set like the other apps' */
 .timezoned-credits {
-	margin-top: 3rem;
+	margin-top: calc(3rem - var(--gap-section)); /* 3rem, less the workspace gap */
 }
 
 .timezoned-hint {
@@ -900,6 +900,11 @@
 	.timezoned-info {
 		grid-row: 3;
 		grid-column: 1;
+	}
+
+	.timezoned-credits {
+		grid-row: 4;
+		grid-column: 1 / -1;
 	}
 }
 
