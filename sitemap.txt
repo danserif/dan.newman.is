@@ -2,3 +2,4 @@ https://dan.newman.is/
 https://dan.newman.is/a/designer/
 https://dan.newman.is/building/danscii/
 https://dan.newman.is/building/abcpdf/
+https://dan.newman.is/building/timezoned/
