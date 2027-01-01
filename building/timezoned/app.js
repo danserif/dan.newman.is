@@ -195,7 +195,7 @@
 
 	/**
 	 * Gives each place a label that starts on its spot, facing right or left, and up to a line higher
-	 * or lower where that keeps it clear of the others. With no room at all it's just the "+".
+	 * or lower where that keeps it clear of the others. With no room at all it's a small pin.
 	 */
 	function layoutMarkers() {
 		const width = els.markers.clientWidth;
@@ -272,9 +272,11 @@
 		items.forEach((item) => {
 			const { el, label } = item.marker;
 			el.classList.toggle("is-crowded", !item.isLabelled);
-			el.classList.toggle("is-left", item.box.isLeft);
-			label.style.left = item.box.isLeft ? "auto" : "";
-			label.style.right = item.box.isLeft ? "-0.5ch" : "";
+			// A pin's label opens to the left if it would run off the page, which would let the page slide sideways.
+			const isLeft = item.isLabelled ? item.box.isLeft : item.x - char + item.w > width + hang;
+			el.classList.toggle("is-left", isLeft);
+			label.style.left = isLeft ? "auto" : "";
+			label.style.right = isLeft ? "-0.5ch" : "";
 			label.style.top = `${item.box.shift}px`;
 		});
 	}
@@ -1047,7 +1049,7 @@
 		els.current.replaceChildren(
 			span("timezoned-key-bright no-wrap", displayName(localZone) + (country && `, ${country}`)),
 			" ",
-			span("opacity-15", "/"),
+			span("opacity-15 timezoned-key-slash", "/"),
 			" ",
 			when,
 		);
@@ -1179,7 +1181,7 @@
 		els.timeline.addEventListener("pointerdown", (e) => {
 			if (e.button !== 0 || !e.isPrimary || e.target.closest("button:not(.timezoned-zone-name)")) return;
 			if (e.pointerType !== "touch" && e.target.closest(".timezoned-zone-place")) return;
-			drag = { touch: e.pointerType === "touch", x: e.clientX, at: selectedTime(), start: state.start };
+			drag = { touch: e.pointerType === "touch", x: e.clientX, at: selectedTime() };
 			if (drag.touch) return; // could still be a tap on a name
 			els.timeline.setPointerCapture(e.pointerId);
 			els.timeline.classList.add("is-dragging");
@@ -1190,12 +1192,13 @@
 		els.timeline.addEventListener("pointermove", (e) => {
 			if (!drag || !e.isPrimary) return;
 			if (drag.touch) {
-				const cells = Math.round((drag.x - e.clientX) / state.charWidth);
-				if (!cells && !drag.moved) return;
+				// The line slides with the finger from wherever it was. Past either end, the bars move instead.
+				const moved = (e.clientX - drag.x) / state.charWidth;
+				if (Math.abs(moved) < 0.5 && !drag.moved) return;
 				if (!drag.moved) els.timeline.setPointerCapture(e.pointerId);
 				drag.moved = true;
-				state.at = Math.round((drag.at + cells * state.cell) / SNAP) * SNAP;
-				state.start = drag.start + cells * state.cell;
+				state.at = Math.round((drag.at + moved * state.cell) / SNAP) * SNAP;
+				keepInView(state.at);
 			} else {
 				state.at = timeAt(e.clientX);
 			}

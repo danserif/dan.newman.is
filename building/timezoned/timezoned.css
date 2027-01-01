@@ -305,9 +305,28 @@
 	font-variant-numeric: tabular-nums;
 }
 
-/* No room for a time: just the "+" (or your "*"), until the marker or its row is hovered. */
-.timezoned-marker.is-crowded:not(.is-active, :hover) :is(.timezoned-marker-time, .timezoned-marker-name) {
+/* No room for a label: a small pin, so the map shows, until the marker or its row is hovered. */
+.timezoned-marker.is-crowded:not(.is-active, :hover) .timezoned-marker-label {
 	display: none;
+}
+
+.timezoned-marker.is-crowded:not(.is-active, :hover)::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 5px;
+	height: 5px;
+	margin: -2.5px 0 0 -2.5px;
+	background: currentColor;
+	box-shadow: 0 0 0 1px var(--color-bg); /* keeps it clear of the land */
+}
+
+/* More room to tap than the pin itself */
+.timezoned-marker.is-crowded::after {
+	content: "";
+	position: absolute;
+	inset: -3px -7px;
 }
 
 .timezoned-marker.is-active,
@@ -773,6 +792,7 @@
 	justify-content: space-between;
 	gap: 1rem;
 	overflow-x: auto;
+	overflow-y: hidden; /* sideways only, so it can't bounce up and down */
 	overscroll-behavior-x: contain;
 	scrollbar-width: thin;
 	scrollbar-color: var(--opacity-25) transparent;
@@ -908,6 +928,21 @@
 
 /* Too narrow for the label or app name beside the time */
 @media only screen and (max-width: 720px) {
+	/* No room for these on one line, so each part gets its own */
+	#timezoned-current,
+	.timezoned-key-first dd,
+	.timezoned-key-hint dd {
+		flex-direction: column;
+	}
+
+	.timezoned-key-slash {
+		display: none;
+	}
+
+	.timezoned-key .timezoned-key-hint {
+		margin-top: 20px; /* one line */
+	}
+
 	.timezoned-toolbar.is-stuck .toolbar-title,
 	.timezoned-app .section-label.toolbar-label {
 		display: none;
@@ -948,17 +983,18 @@
 		width: auto;
 		height: 24px;
 		line-height: 24px;
-		padding-right: 20ch;
+		padding-right: 17ch;
 	}
 
-	.timezoned-zone-clock,
 	.timezoned-zone-home,
 	.timezoned-zone-remove {
 		top: 2px; /* centred in the 24px row */
 	}
 
-	.timezoned-zone-clock {
-		right: 3ch;
+	/* Too close to [×] to tap safely, so clocks aren't switched on and off here */
+	.timezoned-app .timezoned-zone-clock,
+	.timezoned-clock-help {
+		display: none;
 	}
 
 	.timezoned-zone+.timezoned-zone {
@@ -968,7 +1004,7 @@
 	.timezoned-zone-label {
 		position: absolute;
 		top: 0;
-		right: 7ch; /* clear of [/][×] */
+		right: 4ch; /* clear of [×] */
 	}
 
 	/* Text covers the line, so it stays readable. */
