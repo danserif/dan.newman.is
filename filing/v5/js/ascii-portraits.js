@@ -16,8 +16,8 @@
 (function () {
   const MODE_COLORS = {
     dark: { fg: '#f2f2ef', hover: '#aaff00' },
-    light: { fg: '#0a0a0a', hover: '#0044ff' },
-    lime: { fg: '#0b1406', hover: '#0b1406' },
+    light: { fg: '#000000', hover: '#0044ff' },
+    lime: { fg: '#000000', hover: '#000000' },
     blue: { fg: '#f2f2ef', hover: '#f2f2ef' }
   };
   const DEFAULT_RAMP =
@@ -41,6 +41,13 @@
             { minWidth: 0, density: 260 }
           ],
           characters: '', // custom ramp string; falls back to DEFAULT_RAMP
+          invert: false, // reverse character ramp (dense glyphs on dark areas)
+          contrast: 0, // 0–100: local contrast / edge punch (0 = none)
+          shadows: 0, // 0–100: recover detail buried in dark areas (0 = none)
+          lift: 0, // 0–100: cap the darkest tone so the heaviest glyphs are skipped (0 = off)
+          blankBg: 0, // 0–100: blank areas darker than this that touch the image edge (0 = off)
+          feather: 0, // 0–100: dissolve dark areas into the blanked background (0 = hard edge)
+          modes: null, // per-mode overrides, e.g. { light: { invert: true, contrast: 45, shadows: 80, lift: 25, blankBg: 3, feather: 25 } }
           hoverCells: 2, // base hover reach, in grid cells
           introDuration: 1400, // ms for random glyph reveal on first load
           idleBurstsPerSecond: 0.35, // ambient clustered glyph flickers
@@ -76,7 +83,26 @@
 
     get ramp() {
       const r = this.options.characters;
-      return r && r.length >= 2 ? r : DEFAULT_RAMP;
+      const base = r && r.length >= 2 ? r : DEFAULT_RAMP;
+      return this.tone.invert ? Array.from(base).reverse().join('') : base;
+    }
+    // Invert, contrast, shadows, lift, blankBg + feather for the active mode (per-mode overrides win).
+    get tone() {
+      const o = this.options;
+      const m = (o.modes && o.modes[this.activeMode]) || {};
+      const contrast = Number(m.contrast != null ? m.contrast : o.contrast) || 0;
+      const shadows = Number(m.shadows != null ? m.shadows : o.shadows) || 0;
+      const lift = Number(m.lift != null ? m.lift : o.lift) || 0;
+      const blankBg = Number(m.blankBg != null ? m.blankBg : o.blankBg) || 0;
+      const feather = Number(m.feather != null ? m.feather : o.feather) || 0;
+      return {
+        invert: !!(m.invert != null ? m.invert : o.invert),
+        contrast: Math.max(0, Math.min(100, contrast)),
+        shadows: Math.max(0, Math.min(100, shadows)),
+        lift: Math.max(0, Math.min(100, lift)),
+        blankBg: Math.max(0, Math.min(100, blankBg)),
+        feather: Math.max(0, Math.min(100, feather))
+      };
     }
     get gridCols() {
       return this.options.density || 180;
@@ -87,7 +113,12 @@
 
     // Public API ------------------------------------------------------
     setMode(mode) {
+      if (mode === this.options.mode) return;
       this.options.mode = mode;
+      // Scramble on every switch, even when both modes map to the same glyphs.
+      this._scrambleChance = 0.6;
+      this._remap();
+      this._scrambleChance = 0;
       this._dirty = true;
       this._wake();
     }
@@ -100,6 +131,11 @@
     setCharacters(chars) {
       if (chars === this.options.characters) return;
       this.options.characters = chars;
+      this._remap();
+      this._wake();
+    }
+    // Re-map the image to glyphs, scrambling from the current ones.
+    _remap() {
       // Keep current glyphs for a short settle scramble into the new ramp.
       const prevDisplay = this.display;
       this._pendingRampTransition =
@@ -112,7 +148,6 @@
       // Size/density may be unchanged — force remap so the new ramp applies.
       this._lastW = 0;
       this._buildGrid();
-      this._wake();
     }
     setMatrix(on) {
       const next = !!on;
@@ -309,13 +344,53 @@
       this.liveCells = [];
       for (let i = 0; i < len; i++) this.noise[i] = Math.random();
       const ramp = this.ramp;
+      const tone = this.tone;
+      const contrastAmt = tone.contrast / 100;
+      const lift = tone.lift / 100;
+      const lums = new Float32Array(len);
       for (let i = 0; i < len; i++) {
         const r = data[i * 4],
           g = data[i * 4 + 1],
           b = data[i * 4 + 2];
-        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        lums[i] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      }
+      const bg = tone.blankBg > 0 ? this._backgroundMask(lums, dens, tone.blankBg / 100) : null;
+      const fade = bg && tone.feather > 0 ? this._edgeFade(bg, dens, tone.feather / 100) : null;
+      // Masks read the raw photo; tone reads the shadow-recovered copy.
+      const gamma = 1 - 0.7 * (tone.shadows / 100);
+      const recover = (v) => v + (Math.pow(v, gamma) - v) * Math.pow(1 - v, 3); // fades out by the highlights
+      const tones = gamma < 1 ? lums.map(recover) : lums;
+      for (let i = 0; i < len; i++) {
+        let lum = tones[i];
+        // Local contrast (unsharp, 3×3), same as danscii.js.
+        if (contrastAmt > 0) {
+          const x = i % dens;
+          const y = (i / dens) | 0;
+          let sum = 0;
+          let n = 0;
+          for (let yy = Math.max(0, y - 1); yy <= Math.min(this.gridRows - 1, y + 1); yy++) {
+            for (let xx = Math.max(0, x - 1); xx <= Math.min(dens - 1, x + 1); xx++) {
+              sum += tones[yy * dens + xx];
+              n++;
+            }
+          }
+          lum = Math.max(0, Math.min(1, lum + contrastAmt * 2.2 * (lum - sum / n)));
+        }
+        if (lift > 0) lum = lift + (1 - lift) * lum;
+        if (fade && fade[i] > 0) {
+          // Only dark cells dissolve, so lit skin keeps its edge.
+          const dark = Math.max(0, 1 - lums[i] / 0.3);
+          const f = Math.min(1, fade[i] * (0.5 + this.noise[i]));
+          lum += (1 - lum) * f * dark;
+        }
         const idx = Math.min(ramp.length - 1, Math.floor(lum * ramp.length));
-        const ch = ramp[idx];
+        let ch = ramp[idx];
+        if (bg && bg[i] === 1) ch = ' ';
+        else if (bg && bg[i] === 2) {
+          // Small details on the blanked background: same glyphs as the plain, un-inverted image.
+          const plain = Math.min(ramp.length - 1, Math.floor(lums[i] * ramp.length));
+          ch = ramp[tone.invert ? ramp.length - 1 - plain : plain];
+        }
         this.target[i] = ch;
         this.display[i] = ch;
         if (ch && ch !== ' ') this.liveCells.push(i);
@@ -336,6 +411,107 @@
       }
     }
 
+    // Returns 0 = subject, 1 = background, 2 = small detail on the background.
+    // Flood fill inwards from the image edges through cells darker than `cut`.
+    // Gaps narrower than ~2% of the width (glasses frames, strands) aren't entered.
+    _backgroundMask(lums, cols, cut) {
+      const len = lums.length;
+      const rows = len / cols;
+      const rx = Math.max(1, Math.round(cols / 100));
+      const ry = Math.max(1, Math.round(rx / 2)); // cells are about twice as tall as wide
+      const near = (i, test) => {
+        const x = i % cols;
+        const y = (i / cols) | 0;
+        for (let yy = Math.max(0, y - ry); yy <= Math.min(rows - 1, y + ry); yy++) {
+          for (let xx = Math.max(0, x - rx); xx <= Math.min(cols - 1, x + rx); xx++) {
+            const ex = (xx - x) / (rx + 0.5);
+            const ey = (yy - y) / (ry + 0.5);
+            if (ex * ex + ey * ey > 1) continue; // round, not square
+            if (test(yy * cols + xx)) return true;
+          }
+        }
+        return false;
+      };
+      const isLit = (i) => lums[i] >= cut;
+      const core = new Uint8Array(len);
+      const stack = [];
+      const visit = (i) => {
+        if (core[i] || near(i, isLit)) return;
+        core[i] = 1;
+        stack.push(i);
+      };
+      for (let i = 0; i < len; i++) {
+        const x = i % cols;
+        if (x === 0 || x === cols - 1 || i < cols || i >= len - cols) visit(i);
+      }
+      while (stack.length) {
+        const i = stack.pop();
+        const x = i % cols;
+        if (x > 0) visit(i - 1);
+        if (x < cols - 1) visit(i + 1);
+        if (i >= cols) visit(i - cols);
+        if (i < len - cols) visit(i + cols);
+      }
+      // Grow back to the real outline.
+      const mask = new Uint8Array(len);
+      const inCore = (i) => core[i] === 1;
+      for (let i = 0; i < len; i++) {
+        if (!isLit(i) && near(i, inCore)) mask[i] = 1;
+      }
+      // Mark small islands (jacket buttons etc., under 0.5% of the grid) as 2.
+      const seen = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        if (mask[i] || seen[i]) continue;
+        const island = [i];
+        seen[i] = 1;
+        for (let n = 0; n < island.length; n++) {
+          const x = island[n] % cols;
+          const y = (island[n] / cols) | 0;
+          for (let yy = Math.max(0, y - 1); yy <= Math.min(rows - 1, y + 1); yy++) {
+            for (let xx = Math.max(0, x - 1); xx <= Math.min(cols - 1, x + 1); xx++) {
+              const j = yy * cols + xx;
+              if (mask[j] || seen[j]) continue;
+              seen[j] = 1;
+              island.push(j);
+            }
+          }
+        }
+        if (island.length < len * 0.005) {
+          for (let n = 0; n < island.length; n++) mask[island[n]] = 2;
+        }
+      }
+      return mask;
+    }
+
+    // 1 next to the blanked background, easing to 0 further in (up to 8% of the width).
+    _edgeFade(mask, cols, amount) {
+      const len = mask.length;
+      const reach = Math.max(1, cols * 0.08 * amount);
+      const dist = new Float32Array(len).fill(Infinity);
+      const relax = (i, j, cost) => {
+        if (dist[j] + cost < dist[i]) dist[i] = dist[j] + cost;
+      };
+      // Two-pass distance transform; rows count double as cells are about twice as tall as wide.
+      for (let i = 0; i < len; i++) {
+        if (mask[i]) dist[i] = 0;
+        const x = i % cols;
+        if (x > 0) relax(i, i - 1, 1);
+        if (i >= cols) relax(i, i - cols, 2);
+        if (i >= cols && x > 0) relax(i, i - cols - 1, 2.24);
+        if (i >= cols && x < cols - 1) relax(i, i - cols + 1, 2.24);
+      }
+      for (let i = len - 1; i >= 0; i--) {
+        const x = i % cols;
+        if (x < cols - 1) relax(i, i + 1, 1);
+        if (i < len - cols) relax(i, i + cols, 2);
+        if (i < len - cols && x > 0) relax(i, i + cols - 1, 2.24);
+        if (i < len - cols && x < cols - 1) relax(i, i + cols + 1, 2.24);
+      }
+      const fade = new Float32Array(len);
+      for (let i = 0; i < len; i++) fade[i] = Math.max(0, 1 - dist[i] / reach);
+      return fade;
+    }
+
     _seedRampTransition() {
       const len = this.target.length;
       for (let i = 0; i < len; i++) {
@@ -343,7 +519,7 @@
         const prev = this.display[i];
         // Keep the current ramp on screen; settle ticks scramble, then land on `next`.
         if (next === prev) {
-          if (next && next !== ' ' && Math.random() < 0.18) {
+          if (next && next !== ' ' && Math.random() < (this._scrambleChance || 0.18)) {
             this.settle[i] = 10 + ((Math.random() * 14) | 0);
           }
           continue;

@@ -106,7 +106,7 @@
 	<header class="profile">
 		<div class="profile-image">
 			<div id="ascii-portraits"></div>
-			<script src="/filing/v5/js/ascii-portraits.js?v=20260802-matrix-fg"></script>
+			<script src="/filing/v5/js/ascii-portraits.js?v=20270101-buttons"></script>
 			<script>
 				(function () {
 					var HOME_RAMPS = {
@@ -139,6 +139,11 @@
 							{ minWidth: 0, density: 200 }
 						],
 						characters: HOME_RAMPS[DEFAULT_RAMP_KEY],
+						// Modes with dark glyphs on a bright page need a positive image
+						modes: {
+							light: { invert: true, contrast: 45, shadows: 88, lift: 18, blankBg: 3, feather: 25 },
+							lime: { invert: true, contrast: 45, shadows: 88, lift: 18, blankBg: 3, feather: 25 }
+						},
 						matrix: true
 					});
 					window.__homeAsciiRamps = HOME_RAMPS;
